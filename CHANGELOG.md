@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.26] - 2026-12-11
+
+- Added 2014 Shepherd summons and Guardian Spirit tracking, familiar variants, slot-free summon features, pact-only Minions of Chaos, and Arcane Abeyance beads for supported summon spells.
+- Added Eldritch Cannon, Manifest Echo, Tentacle of the Deeps, and Spirit Totem map records and Actions controls. Added original Cannon and Tentacle token artwork.
+
+- Redesigned the GM unsummon warning with creature and caster artwork, group navigation, and concentration rollback with conflict confirmation.
+- Added spell-row controls for ending concentration and dismissing eligible summons.
+- Added Legacy Focused Conjuration, Durable Summons and Undead Thralls.
+- Added Animating Performance and Steel Defender, including an original fallback Steel Defender token.
+- Assign player-owned summons through Fantasy Grounds' creature ownership API.
+
 ## [0.1.24] - 2026-11-23
 
 - Preserve summon concentration links across [Polymorphism](https://forge.fantasygrounds.com/shop/items/156/view) CT swaps and recognize the original caster in Wild Shape.
@@ -61,4 +72,5 @@ First GitHub release.
 
 [0.1.23]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.23
 
+[0.1.26]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.26
 [0.1.24]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.24

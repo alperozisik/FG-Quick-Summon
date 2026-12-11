@@ -26,6 +26,7 @@ local function find(fn, name, seen)
 end
 local add=find(onCommand,"addCombatant")
 assert(add,"Could not locate actual addCombatant")
+QuickSummonFeatures={school=function() end}
 local record,ct,character,pet={},{},{},{}
 local deleted,petCalls,petMode,addFails,clone
 local assignedRecord
@@ -39,7 +40,7 @@ local function replace(name,value)
 end
 replace("buildRecord",function() return record end)
 replace("applyInitiative",function() end)
-local values,holders,shares,opens,user,option,failWindow
+local values,owners,holders,shares,opens,user,option,failWindow,creature
 DB={
   getPath=function(node) return node==record and "npc.clone" or node==pet and "charsheet.caster.cohorts.pet" or node==clone and "npc.detached" or "charsheet.caster" end,
   getValue=function(node,key,default)
@@ -55,9 +56,11 @@ DB={
   createChild=function() return clone end,
   copyNode=function(src,dest) assert(src==pet and dest==clone) end,
   getOwner=function(node) assert(node==character); return user end,
+  setOwner=function(node,who) owners[node]=who end,
   setValue=function(node,key,kind,value) assert(node==ct); values[key]=value end,
   addHolder=function(node,who,owns) holders[#holders+1]={node,who,owns} end,
 }
+ActorManager={getCreatureNode=function(node) assert(node==ct); return creature end}
 CombatRecordManager={onRecordTypeEvent=function(kind,data)
   assert(kind=="npc" and data.nodeRecord==assignedRecord)
   if not addFails then data.nodeCT=ct end
@@ -67,16 +70,17 @@ OptionsManager={isOption=function(key,value)
 end}
 Interface={openWindow=function(class,node)
   assert(class=="npc" and node==(petMode and pet or ct),"Must share the live linked NPC record")
-  assert(values.NPCowner==user and #holders==2,"Grant access before sharing")
+  assert(values.NPCowner==user and owners[creature]==user,"Assign ownership before sharing")
   opens=opens+1
   if failWindow then return end
   return {share=function(who) shares[#shares+1]=who end}
 end}
-local function check(enabled,owner,faction,expected,failed,usePets)
-  values,holders,shares,opens={},{},{},0
+local function check(enabled,owner,faction,expected,failed,usePets,resolveCohort)
+  values,owners,holders,shares,opens={},{},{},{},0
   option,user,failWindow=enabled,owner,failed
   deleted,petCalls,petMode={},0,usePets and enabled and faction=="friend"
   assignedRecord=petMode and pet or record
+  creature=resolveCohort and pet or ct
   if usePets then
     Pets={addCohort=function(caster,source)
       assert(caster==character and source==record)
@@ -90,11 +94,15 @@ local function check(enabled,owner,faction,expected,failed,usePets)
   assert(#shares==(failed and 0 or expected))
   if expected==1 then
     assert(values.qs_assigned_user==user and values.NPCowner==user)
-    assert(holders[1][1]==ct and holders[1][2]==user and holders[1][3]==true)
-    assert(holders[2][1]==assignedRecord and holders[2][2]==user and holders[2][3]==false)
+    assert(owners[creature]==user)
+    if assignedRecord==creature then
+      assert(#holders==0,"Sharing must not overwrite ownership of the creature record")
+    else
+      assert(#holders==1 and holders[1][1]==assignedRecord and holders[1][2]==user and holders[1][3]==false)
+    end
     if not failed then assert(shares[1]==user) end
   else
-    assert(#holders==0 and values.NPCowner==nil)
+    assert(#holders==0 and next(owners)==nil and values.NPCowner==nil)
   end
   assert(petCalls==(petMode and 1 or 0))
   assert(values.qs_pet==(petMode and 1 or 0))
@@ -110,6 +118,7 @@ check(true,"Alice","neutral",0)
 check(true,"","friend",0)
 check(true,"Alice","friend",1,true)
 check(true,"Alice","friend",1,false,true)
+check(true,"Alice","friend",1,false,true,true)
 check(false,"Alice","friend",0,false,true)
 check(true,"Alice","foe",0,false,true)
 check(true,"","friend",0,false,true)

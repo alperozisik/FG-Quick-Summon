@@ -66,11 +66,17 @@ def build(output, expected_tag):
     finally:
         staged.unlink(missing_ok=True)
 
-    token = output / "Spiritual_Weapon.png"
-    copyfile(ROOT / "art" / "spiritual_weapon.png", token)
+    tokens = []
+    for source, name in (("spiritual_weapon.png", "Spiritual_Weapon.png"),
+                         ("steel_defender.png", "Steel_Defender.png"),
+                         ("eldritch_cannon.png", "Eldritch_Cannon.png"),
+                         ("tentacle_of_the_deeps.png", "Tentacle_of_the_Deeps.png")):
+        token = output / name
+        copyfile(ROOT / "art" / source, token)
+        tokens.append(token)
     checksums = "".join(
         f"{sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n"
-        for asset in (extension, token)
+        for asset in (extension, *tokens)
     )
     (output / "SHA256SUMS.txt").write_bytes(checksums.encode("ascii"))
     print(f"Built Quick Summon {version} in {output}")

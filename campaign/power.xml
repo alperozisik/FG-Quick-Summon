@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <windowclass name="power_item_header" merge="join">
+    <sheetdata>
+      <button_text name="qs_end_spell">
+        <anchored width="123" height="20">
+          <top />
+          <right anchor="right" offset="-2" />
+        </anchored>
+        <state text="End spell" />
+        <invisible />
+        <script>
+          function onInit()
+            local power=window.getDatabaseNode()
+            if not power then return end
+            path=DB.getPath(power,"qs_endcast")
+            DB.addHandler(path,"onUpdate",refresh)
+            refresh()
+          end
+          function onClose()
+            if path then DB.removeHandler(path,"onUpdate",refresh) end
+          end
+          function refresh()
+            local power=window.getDatabaseNode()
+            local active=DB.getValue(power,"qs_endcast","")~="" and QuickSummon.isManagedSpell(power) and not QuickSummon.isMapPower(power)
+            setVisible(active)
+            if active then
+              local concentration=DB.getValue(power,"qs_endmode","")=="concentration"
+              setText(concentration and "End concentration" or "Dismiss summon")
+            end
+          end
+          function onButtonPress()
+            QuickSummon.endPower(window.getDatabaseNode())
+          end
+        </script>
+      </button_text>
+      <button_text name="qs_use_map">
+        <anchored width="53" height="20">
+          <top />
+          <right anchor="right" offset="-117" />
+        </anchored>
+        <state text="Use" />
+        <invisible />
+        <script>
+          function onInit()
+            local power=window.getDatabaseNode()
+            if not power then return end
+            path=DB.getPath(power,"qs_controls")
+            DB.addHandler(path,"onUpdate",refresh)
+            refresh()
+          end
+          function onClose()
+            if path then DB.removeHandler(path,"onUpdate",refresh) end
+          end
+          function refresh()
+            local power=window.getDatabaseNode()
+            if not power then return end
+            local label=QuickSummon.mapPowerLabel(power,false)
+            setVisible(label~=nil)
+            if label then setText(label) end
+          end
+          function onButtonPress()
+            QuickSummon.clickMapPower(window.getDatabaseNode(),false)
+          end
+        </script>
+      </button_text>
+      <button_text name="qs_aux_map">
+        <anchored width="53" height="20">
+          <top />
+          <right anchor="right" offset="-60" />
+        </anchored>
+        <state text="Use" />
+        <invisible />
+        <script>
+          function onInit()
+            local power=window.getDatabaseNode()
+            if not power then return end
+            path=DB.getPath(power,"qs_controls")
+            DB.addHandler(path,"onUpdate",refresh)
+            refresh()
+          end
+          function onClose()
+            if path then DB.removeHandler(path,"onUpdate",refresh) end
+          end
+          function refresh()
+            local power=window.getDatabaseNode()
+            if not power then return end
+            local label=QuickSummon.mapPowerLabel(power,true)
+            setVisible(label~=nil)
+            if label then setText(label) end
+          end
+          function onButtonPress()
+            QuickSummon.clickMapPower(window.getDatabaseNode(),true)
+          end
+        </script>
+      </button_text>
+      <button_text name="qs_dismiss_map">
+        <anchored width="55" height="20">
+          <top />
+          <right anchor="right" offset="-2" />
+        </anchored>
+        <state text="Dismiss" />
+        <invisible />
+        <script>
+          function onInit()
+            local power=window.getDatabaseNode()
+            if not power then return end
+            path=DB.getPath(power,"qs_endcast")
+            DB.addHandler(path,"onUpdate",refresh)
+            refresh()
+          end
+          function onClose()
+            if path then DB.removeHandler(path,"onUpdate",refresh) end
+          end
+          function refresh()
+            local power=window.getDatabaseNode()
+            setVisible(QuickSummon.isMapPower(power) and DB.getValue(power,"qs_endcast","")~="")
+          end
+          function onButtonPress()
+            QuickSummon.endPower(window.getDatabaseNode())
+          end
+        </script>
+      </button_text>
+    </sheetdata>
+  </windowclass>
+</root>

@@ -5,7 +5,7 @@ local shown
 OptionsManager={isOption=function(_,choice) return choice=="no" and not warn end}
 ChatManager={SystemMessage=function() end}
 Interface={openWindow=function()
-  shown={refresh=function() end,close=function() QuickSummonUnsummon.closed() end}
+  shown={refresh=function() end,showConflict=function(message) shown.conflict=message end,close=function() QuickSummonUnsummon.closed() end}
   return shown
 end}
 local function make(path,parent)
@@ -17,7 +17,14 @@ DB={
   getPath=function(node) return node.path end,
   getValue=function(node,key,default) if not key then return node.value end; return node.values[key] or default end,
   setValue=function(node,key,kind,value) node.values[key]=value end,
-  findNode=function(path) return nodes[path] end,
+  findNode=function(path)
+    local result=nodes[path]
+    if not result and path and path:match("%.effects$") then
+      local actor=nodes[path:sub(1,-9)]
+      if actor then return {path=path,owner=actor} end
+    end
+    return result
+  end,
   getType=function(n) return n.kind or "node" end,
   getChildren=function(n,key)
     if type(n)=="string" then n=nodes[n] end
@@ -41,17 +48,34 @@ DB={
     return fields
   end,
   createChild=function(n,key)
+    if not key then serial=serial+1; key="restored"..serial end
     if key=="effects" then return {path=n.path..".effects",owner=n} end
     local child=make(n.path.."."..key,n.owner)
     if n.owner then n.owner.effects[#n.owner.effects+1]=child end
     return child
   end,
-  getChild=function(node,key) assert(key=="..."); return node.parent end,
+  getChild=function(node,key)
+    if key==".." then return node.parent and {path=node.parent.path..".effects",owner=node.parent} end
+    assert(key=="..."); return node.parent
+  end,
   getChildList=function(node,key) assert(key=="effects"); return node.effects end,
   addHandler=function(path,event,fn)
     handlers[#handlers+1]={path,event,fn}
   end,
 }
+ActionSave={getConcentrationEffects=function(actor)
+  local result={}
+  for _,node in pairs(combatants) do
+    if node==actor or node.creature==actor then
+      for _,effect in ipairs(node.effects) do
+        if (effect.values.sName or ""):find("(C)",1,true) then
+          result[#result+1]={nodeCT=node,nodeEffect=effect}
+        end
+      end
+    end
+  end
+  return result
+end}
 local function delete(node)
   if not nodes[node.path] then return end
   if node.parent then
@@ -249,15 +273,29 @@ local concentrationDeleted=find(QuickSummon.onInit,"onEffectDeleted")
 assert(concentrationDeleted)
 reset(); char,pc=caster(); n,e=summon(60)
 n.values.qs_break_hostile=1
-n.values.qs_assigned_user=""
+n.values.qs_assigned_user="Player"
+n.values.NPCowner="Player"
+n.owner="Player"
 source=EffectManager.addEffectByTable(pc,{sName="Conjure Elemental (C)",nDuration=600})
 n.values.qs_duration=source.path
 source.values.qs_concentration_cast=n.values.qs_cast
-DB.getOwner=function() return "" end
+DB.getOwner=function(node) return node.owner end
+DB.setOwner=function(node,user) node.owner=user end
+DB.removeHolder=function() end
+local getTokenFromCT=CombatManager.getTokenFromCT
+local placedToken={}
+local refreshedOwner
+CombatManager.getTokenFromCT=function(node) if node==n then return placedToken end end
+TokenManager={updateOwnerHelper=function(token,node)
+  assert(token==placedToken and node==n)
+  refreshedOwner=node.owner
+end}
 Comm={deliverChatMessage=function() end}
 QuickSummonRules={match=function() end}
 concentrationDeleted(source)
 assert(n.values.friendfoe=="foe" and n.values.qs_timer=="" and n.values.qs_duration=="")
+assert(n.owner=="" and refreshedOwner=="" and n.values.NPCowner=="")
+CombatManager.getTokenFromCT=getTokenFromCT
 assert(nodes[n.path] and not nodes[e.path] and removed==0)
 
 -- The host command advances a player's summons even without NPC ownership.
@@ -310,18 +348,31 @@ local returned=EffectManager.addEffectByTable(normal,{sName="Summon Elemental (C
 returned.values.qs_concentration_cast="cast"
 delete(moved)
 assert(n.values.qs_duration==returned.path and removed==0)
+returned.values.nInit=13
+returned.values.source_name=normal.path
+returned.values.target="combattracker.list.ally"
 QuickSummonUnsummon.mark(returned,"Failed concentration save")
 warn=true
 delete(returned)
 DB.getValue=getValue
 assert(QuickSummonUnsummon.describe():find("Failed concentration save",1,true))
 assert(nodes[n.path] and n.values.qs_timer=="")
+normal.creature=char
+local newer=EffectManager.addEffectByTable(normal,{sName="Bless (C)",nDuration=7})
 QuickSummonUnsummon.decide(false)
+assert(shown.conflict:find("Bless",1,true) and nodes[newer.path] and n.values.qs_duration=="")
+QuickSummonUnsummon.decide(false)
+local restoredEffect=nodes[n.values.qs_duration]
+assert(restoredEffect and restoredEffect.values.nInit==13 and restoredEffect.values.nDuration==570)
+assert(restoredEffect.values.source_name==normal.path and restoredEffect.values.target=="combattracker.list.ally")
+assert(nodes[n.values.qs_timer] and not nodes[newer.path])
 assert(nodes[n.path] and removed==0)
 
 -- Explicit bulk confirmation, then one undo restores HP, initiative and effects.
 reset(); char,pc=caster(); n,e=summon(60,"wolf")
 local other=summon(60,"hawk")
+char.owner="Player"
+n.values.qs_assigned_user="Player"
 n.values.wounds=7
 n.values.initresult=13
 EffectManager.addEffectByTable(n,{sName="Prone",nDuration=0})
@@ -341,6 +392,7 @@ for _,node in pairs(combatants) do
     assert(not node.values.qs_duration and not node.values.qs_timer)
     if node.values.wounds==7 then
       assert(node.values.initresult==13 and #node.effects==1 and node.effects[1].values.sName=="Prone")
+      assert(node.owner=="Player","Undo must restore ownership of the creature")
     end
   end
 end

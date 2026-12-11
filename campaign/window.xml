@@ -10,6 +10,7 @@
       <windowtitlebar_utilitybox name="title"><field>title</field></windowtitlebar_utilitybox>
       <windowmenubar_utilitybox name="menubar" />
       <label name="slotslabel">
+        <color>FFF0E1CB</color>
         <bounds>28,48,72,24</bounds>
         <static>Use Slot:</static>
       </label>
@@ -61,29 +62,35 @@
         <disabled />
       </genericcontrol>
       <stringcontrol name="upcastnotice">
+        <color>FFF0E1CB</color>
         <bounds>28,75,-134,21</bounds>
         <font>sheettext</font>
         <readonly />
       </stringcontrol>
       <stringcontrol name="message">
+        <color>FFF0E1CB</color>
         <bounds>28,97,-134,34</bounds>
         <font>sheettext</font>
         <multilinespacing>17</multilinespacing>
         <readonly />
       </stringcontrol>
       <label name="nameheading">
+        <color>FFF0E1CB</color>
         <bounds>60,133,343,25</bounds>
         <static>Name / Option</static>
       </label>
       <label name="typeheading">
+        <color>FFF0E1CB</color>
         <bounds>404,133,146,25</bounds>
         <static>Creature Type</static>
       </label>
       <label name="crheading">
+        <color>FFF0E1CB</color>
         <bounds>555,133,65,25</bounds>
         <static>CR</static>
       </label>
       <label name="countheading">
+        <color>FFF0E1CB</color>
         <bounds>638,133,102,25</bounds>
         <static>Selected</static>
       </label>
@@ -103,6 +110,7 @@
         <target>rows</target>
       </scrollbar>
       <stringcontrol name="note">
+        <color>FFF0E1CB</color>
         <bounds>28,-100,-28,43</bounds>
         <font>sheettext</font>
         <multilinespacing>17</multilinespacing>
@@ -120,6 +128,7 @@
         <script>function onButtonPress() window.selectRandomly(); end</script>
       </button_text>
       <label name="selectionTotal">
+        <color>FFF0E1CB</color>
         <bounds>300,-49,210,24</bounds>
         <invisible />
       </label>

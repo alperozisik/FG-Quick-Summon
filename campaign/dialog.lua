@@ -102,7 +102,7 @@ end
 function refreshSelection()
   if not node then return end
   local entries=rows.getWindows()
-  local setup=DB.getValue(node,"stage","")=="setup"
+  local setup=DB.getValue(node,"stage","")~="pick"
   if choice==0 and entries[1] and (setup or (not multiple and #entries==1)) then
     choice=DB.getValue(entries[1].getDatabaseNode(),"index",1)
   end
@@ -149,7 +149,7 @@ function refreshSelection()
       or string.format("Total selected: %d / %d",count,maxTotal))
   end
   local hasSlot=(level==0 and DB.getValue(node,"ritual",0)==1) or DB.getValue(node,"slot"..level,0)>0
-  confirm.setEnabled(hasSlot and (setup or count>0))
+  confirm.setEnabled(hasSlot and (count>0 or (setup and #entries==0)))
 end
 
 function selectRandomly()

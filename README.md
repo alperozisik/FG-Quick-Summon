@@ -2,18 +2,18 @@
 
 <img src="art/branding/quick_summon.png" alt="Quick Summon" width="112" />
 
-Summon and manage creatures from the **Actions** tab in **Fantasy Grounds Unity 5E Legacy (2014)**. Quick Summon handles creature selection, spell slots, the Combat Tracker, and spell-specific scaling for **36 spell profiles**.
+Summon and manage creatures from the **Actions** tab in **Fantasy Grounds Unity 5E Legacy (2014)**. Quick Summon handles creature selection, spell slots, the Combat Tracker, and spell-specific scaling for **36 spell profiles** and selected class features.
 
 [Download the latest release](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
 ## Installation
 
 1. Download `QuickSummon.ext` from [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) and copy it to your Fantasy Grounds data folder under `extensions/`.
-2. For the custom **Spiritual Weapon** map token, download `Spiritual_Weapon.png` from the same release. Create `tokens/QuickSummon/` under the Fantasy Grounds data folder and place the PNG there.
+2. Put `Spiritual_Weapon.png`, `Steel_Defender.png`, `Eldritch_Cannon.png`, and `Tentacle_of_the_Deeps.png` from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder.
 3. Enable **Quick Summon** in the campaign launcher. Use a **5E Legacy** campaign and load the NPC modules you want to use on the GM side.
 4. Enable [Initiative Nanny](https://forge.fantasygrounds.com/shop/items/2089/view) if you want `AFTERTURN` and `SHARETURN` to control initiative order.
 
-The chat announces **Quick Summon v0.1.24 loaded.** with the extension icon. For updates to an open campaign, replace the package and use `/reload` when you are ready.
+The chat announces **Quick Summon v0.1.26 loaded.** with the extension icon. For updates to an open campaign, replace the package and use `/reload` when you are ready.
 
 ## Casting a spell
 
@@ -31,7 +31,7 @@ The chat announces **Quick Summon v0.1.24 loaded.** with the extension icon. For
 - **Conjure Elemental** filters the GM’s list by the caster’s selected Air/Earth/Fire/Water option as well as creature type and slot-based CR. Explicit element tags and whole-word names are supported, along with known Legacy elemental families (including mixed mephits). Records whose element cannot be established are excluded; custom creatures should include an element tag such as `Elemental (air)`. This filter does not restrict Conjure Minor Elementals.
 - The GM can open an NPC’s source sheet using the shortcut to the left of its name. The player’s list shows creature names, types, and CRs where available. It contains no links to the source sheets.
 - The catalogue includes modules loaded by the GM, including modules the player cannot open. Eligible creature names from those modules can appear in a player’s chooser.
-- A matching NPC record must be present in a loaded module. Some spirit forms use named templates supplied by the corresponding rules module or an automation module. The extension contains the rules and artwork used to run the flow.
+- Spell summons generally require matching NPC records from a loaded module. Dancing Item and Steel Defender can be built from their class features without a module record. Some spirit forms use named templates supplied by the corresponding rules module or an automation module. The extension contains the rules and artwork used to run the flow.
 
 ## Combat Tracker and ownership
 
@@ -44,11 +44,38 @@ The chat announces **Quick Summon v0.1.24 loaded.** with the extension icon. For
 
 ## Unsummon and undo
 
-- **Warn before auto unsummon** defaults to **Yes**. The GM sees the affected summons and the known reason. **Unsummon** removes the group, while **Ignore** leaves the creatures on the tracker for manual management. **No** removes them immediately.
+- **Warn before auto unsummon** defaults to **Yes**. The compact GM dialog shows the summon, caster, and reason. Artwork prefers a portrait, then the 2D token, then FG’s letter token. For a group, use the arrows to review each creature. **Unsummon** removes the group. **Ignore** keeps it and restores removed concentration and its linked timer with the saved rounds, initiative, source, and targets. If another concentration effect would be ended, the dialog names it and waits for **Restore**. **No** skips the dialog.
 - **`/undounsummon`** restores the last group removed by Quick Summon, including current HP, conditions, initiative, and available Pets and map links. The history exists only in host memory. Manual tracker deletions are outside that history. Expired concentration and summon timers are not restored.
 - [Polymorphism](https://forge.fantasygrounds.com/shop/items/156/view) CT swaps carry the same concentration cast identity across forms. Quick Summon also includes a compatibility hook for [5e Undo Last Damage/Heal](https://forge.fantasygrounds.com/shop/items/719/view) that preserves the Wild Shape effect when undoing damage on the current form.
 
 **Live verification for v0.1.24.** In Fantasy Grounds 5.1.16, a summon and its concentration effect survived entering and leaving Wild Shape. The confirmation correctly identified a replacement spell and a failed concentration save. Ignore, Unsummon, and single-summon restoration worked. The summon lost its AFTERTURN effect on transformation. 5e Undo preserved Wild Shape and reported success, but the form retained 12 wounds. Bulk restoration and restoration of a map token or Pets entry still need live verification.
+
+## Ending a spell from Actions
+
+A successful managed cast adds **End concentration** to the spell row while its concentration effect is active. The action ends that cast and applies the spell's normal end behavior. **Dismiss summon** is available for Find Familiar, Find Steed, Find Greater Steed, and Phantom Steed. Use it for ending or dismissing the summon. Handle Find Familiar's temporary pocket-dimension movement at the table.
+
+## Legacy subclass features
+
+- **Wizard · Focused Conjuration (10).** Damage skips the automatic concentration save when FG identifies the current spell as Conjuration. Quick Summon records the school on its effects and recognizes other spells by matching the effect name to the caster's Actions entry. Unidentified or mixed-school effects use the normal save. Dropping to 0 HP, becoming incapacitated, ending concentration voluntarily, and starting a replacement spell still follow their usual rules.
+- **Wizard · Durable Summons (14).** Every creature summoned by a Conjuration spell starts with 30 temporary HP in the Combat Tracker.
+- **Wizard · Undead Thralls (6).** Animate Dead offers one additional creature. Undead created by Animate Dead, Create Undead, or Danse Macabre gain maximum HP equal to Wizard level. Their weapon-action damage adds the caster's proficiency bonus. The Wizard's spellbook entry for Animate Dead is managed on the character sheet.
+- **Creation Bard · Animating Performance (6).** Use **Animating Performance** in Actions to add a Dancing Item. Its HP scales with Bard level and its slam uses the Bard's spell attack and proficiency. It acts after the Bard and has a one-hour timer. A second item replaces the first. Track feature use and any 3rd-level or higher slot spent to use it again on the character sheet.
+- **Battle Smith Artificer · Steel Defender (3).** Use **Steel Defender** in Actions to create the companion. HP uses Artificer level and Intelligence. Its attack, saves, skills, damage, and Repair scale with proficiency or the spell attack bonus as appropriate. Rend and Repair are rollable. Resolve Deflect Attack against the triggering attack at the table. The defender acts after the Artificer. Creating another replaces the previous one. Handle permission to build or revive it and track Repair's daily uses at the table. Quick Summon keeps module artwork when a valid token is available and otherwise uses its original Steel Defender token. [Steel Defender rules and errata](https://www.dndbeyond.com/sources/dnd/sae/eberron-rising-from-the-last-war#SteelDefender)
+
+### Additional Legacy class actions
+
+Create an Actions entry with the feature’s name and use its Cast button or the power’s use button. Class levels refer to the named class. Characters should have their class feature or subclass recorded. Put the relevant actors on the Combat Tracker first.
+
+- **Shepherd Druid.** *Mighty Summoner* adds 2 max HP per listed Hit Die to creatures summoned or created by spells as beasts or fey, and marks recognized natural weapon damage magical. A spirit with no listed Hit Dice gets no HP bonus. Use **Spirit Totem** and place its marker to enable *Guardian Spirit* healing when a qualifying summon ends its turn within 30 feet. Bear/Hawk/Unicorn benefits apart from Guardian Spirit are resolved at the table. Use **Faithful Summons** when reduced to 0 HP or involuntarily incapacitated. Select four beasts of CR 2 or lower. It uses no slot or concentration, lasts one hour and can be dismissed. Once per long rest. [Circle of the Shepherd](https://dnd5e.wikidot.com/druid:shepherd)
+- **Druid — Wild Companion.** Use **Wild Companion** with a **Wild Shape** power on the sheet. It consumes one use on successful creation and adds a fey familiar for half the Druid level in hours. [Wild Companion](https://dnd5e.wikidot.com/druid)
+- **Warlock — Pact of the Chain.** Use **Find Familiar** or **Pact of the Chain**. The module list can include Imp, Pseudodragon, Quasit, and Sprite. *Investment of the Chain Master* offers a 40-foot fly or swim speed, applies the Warlock spell save DC and tags weapon damage magical. Resolve attack commands and the resistance reaction at the table. *Voice of the Chain Master* adds the **Familiar** map-focus/selection button to **Find Familiar**. Map vision follows Fantasy Grounds token permissions. [Warlock Invocations](https://dnd5e.wikidot.com/warlock:eldritch-invocations)
+- **Warlock — Undying Servitude, Minions of Chaos, Limited Wish.** **Undying Servitude** casts *Animate Dead* at base level without a slot. **Minions of Chaos** uses a Pact Magic slot for *Conjure Elemental*. Both reset on a long rest. **Limited Wish** duplicates a supported Legacy one-action summoning spell of level 6 or lower at base level without a slot. A successful use rolls the 1d4 long-rest cooldown. [Warlock Invocations](https://dnd5e.wikidot.com/warlock:eldritch-invocations) · [The Genie](https://dnd5e.wikidot.com/warlock:the-genie)
+- **Chronurgy Wizard — Arcane Abeyance.** Target one PC to hand them the bead, or clear targets to keep it. Use **Arcane Abeyance**, then a supported summoning spell using a slot of 4th level or lower. Use **Arcane Abeyance** again to clear the pending request if needed. The recipient uses **Release Arcane Abeyance** within one hour. Releasing spends no further slot. The holder controls the summon and concentrates using the Wizard’s stored spell attack and DC for the spell. Remove the bead effect to represent a destroyed bead. [Chronurgy](https://dnd5e.wikidot.com/wizard:chronurgy)
+- **Artillerist — Eldritch Cannon.** Choose size and Flamethrower, Force Ballista, or Protector. The first creation after a long rest is free. Further creations use an available slot. At 15th level you can place up to two, one creation click per cannon. On the power row, **Fire** makes the attack or prompts saves for selected targets, or grants Protector temporary HP to nearby allies. Use **DMG** to resolve damage. Mark the cannon's movement, handheld position, cone, Ballista push, Detonation and Fortified Position at the table. [Artillerist](https://dnd5e.wikidot.com/artificer:artillerist)
+- **Echo Knight — Manifest Echo.** Creates an image with 1 HP and AC 14 + proficiency bonus using the Fighter's token. **Swap** exchanges token positions on the same map. **Origin** makes the next weapon attack use the image's position for range while keeping the Fighter as the attacker. At 18th level a second echo is possible. Use the existing movement, attack and reaction controls to handle class-specific costs and rules. [Echo Knight](https://dnd5e.wikidot.com/fighter:echo-knight)
+- **Fathomless — Tentacle of the Deeps.** Uses proficiency-bonus uses per long rest and lasts one minute. After placing it, select a target within its reach and use **Attack** then **DMG** on the Warlock power row. The Warlock makes the spell attack, using the tentacle for distance. A hit applies the speed effect. Move the marker manually when using the bonus action. [Fathomless](https://dnd5e.wikidot.com/warlock:fathomless)
+
+Cannon, Echo, Tentacle and Spirit Totem use Combat Tracker entries for placement and have no independent turns. The GM handles initial placement and class-feature action economy. With two active cannons or echoes, hold Shift to use the second one. Target one to dismiss it.
 
 ## Summon duration and rests
 
@@ -80,7 +107,7 @@ The chat announces **Quick Summon v0.1.24 loaded.** with the extension icon. For
 
 ## Icons Preview
 
-The 36 spell icons are shown below. Chat uses **40 × 40 px** icons. The chooser uses **96 × 96 px** icons, and Spiritual Weapon uses a **256 × 256 px** map token.
+The 36 spell icons are shown below. Chat uses **40 × 40 px** icons. The chooser uses **96 × 96 px** icons, and Spiritual Weapon uses a **256 × 256 px** map token. The **512 × 512 px** Steel Defender fallback is available as a separate download.
 
 ![Quick Summon Icons Preview showing all 36 spell icons](docs/assets/spell-icons-preview.png)
 

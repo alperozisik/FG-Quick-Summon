@@ -115,11 +115,28 @@ local function breakRestConcentration(actor)
   end
 end
 
+local function restClassFeatures(actor,kind)
+  local ownerPath=casterPath(actor)
+  if ownerPath=="" or restSeen[ownerPath] then return end
+  restSeen[ownerPath]=true
+  local character=DB.findNode(ownerPath)
+  QuickSummonLegacy.rest(character,kind)
+  local beads=DB.findNode("quicksummon_beads")
+  if not beads then return end
+  for _,bead in ipairs(DB.getChildList(beads)) do
+    if DB.getValue(bead,"holder","")==ownerPath then
+      local effect=DB.findNode(DB.getValue(bead,"effect",""))
+      if effect then advanceTimer(effect,actor,kind) end
+    end
+  end
+end
+
 function restCaster(character,kind)
   if not Session.IsHost then return end
   local outer=restSeen
   restSeen=restSeen or {}
   QuickSummonUnsummon.batch(function()
+    restClassFeatures(character,kind)
     breakRestConcentration(character)
     advanceOwned(character,kind,true)
   end)
@@ -184,6 +201,7 @@ function onInit()
     -- Apply the same elapsed time to owned summons when only their caster rests.
     -- Process first: caster concentration expiry can delete summons during rest.
     local ok,result=pcall(QuickSummonUnsummon.batch,function()
+      restClassFeatures(actor,kind)
       breakRestConcentration(actor)
       advanceOwned(actor,kind,false)
       return normalActorRest(actor,kind)

@@ -69,10 +69,43 @@ local function registerProfiles()
   spirit("Summon Fiend", 6, "Fiendish Spirit", "Fiend", {"Demon","Devil","Yugoloth"}, 12, {50,40,60}, 15)
   spirit("Spirit of Death", 4, "Reaper Spirit", "Undead", {""}, 11, {40}, 10)
 
+  register("Animating Performance", 0, {
+    feature="dancing", companion="Dancing Item", class="bard", minimum=6,
+    creature="Construct", initiative="after", minutes=60, unique="dancingitem",
+  })
+  register("Steel Defender", 0, {
+    feature="defender", companion="Steel Defender", class="artificer", minimum=3,
+    creature="Construct", initiative="after", unique="steeldefender",
+  })
+
+  register("Eldritch Cannon", 0, {
+    feature="cannon", class="artificer", minimum=3, mapEntity=true, unique="cannon",
+    mode="map", chooser="caster", dismiss=true, minutes=60, creature="Object",
+    forms={"Small Flamethrower","Tiny Flamethrower","Small Force Ballista",
+      "Tiny Force Ballista","Small Protector","Tiny Protector"},
+    note="Place a walking cannon on the map, or track a handheld cannon with its bearer.",
+  })
+  register("Manifest Echo", 0, {
+    feature="echo", class="fighter", minimum=3, mapEntity=true, unique="echo",
+    mode="map", dismiss=true, creature="Magical image",
+  })
+  register("Tentacle of the Deeps", 0, {
+    feature="tentacle", class="warlock", minimum=1, mapEntity=true, unique="tentacle",
+    mode="map", minutes=1, expireEnd=true, creature="Magical effect",
+  })
+  register("Spirit Totem", 0, {
+    feature="totem", class="druid", minimum=2, mapEntity=true, unique="spirittotem",
+    mode="map", chooser="caster", minutes=1, creature="Spirit",
+    forms={"Bear Spirit","Hawk Spirit","Unicorn Spirit"},
+  })
+
+  profiles["spirit of death"].school="necromancy"
+
   local familiar = {"Bat","Cat","Crab","Frog","Hawk","Lizard","Octopus","Owl",
     "Poisonous Snake","Quipper","Rat","Raven","Sea Horse","Spider","Weasel"}
   local spiritTypes = {"Celestial","Fey","Fiend"}
   register("Find Familiar", 1, {
+    dismiss=true,
     mode="fixed", names=familiar, forms=spiritTypes, chooser="caster", unique="familiar",
   })
   register("Flock of Familiars", 2, {
@@ -80,14 +113,17 @@ local function registerProfiles()
     countStep=1, concentration=60,
   })
   register("Find Steed", 2, {
+    dismiss=true,
     mode="fixed", names={"Warhorse","Pony","Camel","Elk","Mastiff"}, forms=spiritTypes,
     chooser="caster", unique="steed",
   })
   register("Find Greater Steed", 4, {
+    dismiss=true,
     mode="fixed", names={"Griffon","Pegasus","Peryton","Dire Wolf","Rhinoceros","Saber-Toothed Tiger"},
     forms=spiritTypes, chooser="caster", unique="steed",
   })
   register("Phantom Steed", 3, {
+    dismiss=true,
     mode="fixed", names={"Riding Horse"}, nameOverride="Phantom Steed", minutes=61,
     note="GM: end the spell on damage and allow one minute to dismount.",
   })
@@ -100,37 +136,49 @@ local function registerProfiles()
     note="Named-creature use only. GM: select the record for the named creature on another plane.",
   })
   register("Animate Dead", 3, {
+    createsUndead=true,
+    school="necromancy",
     mode="fixed", names={"Skeleton","Zombie"}, chooser="caster", countStep=2, controlHours=24,
     note="New undead only. Confirm the corpses or bones and chosen count with the GM.",
   })
   register("Create Undead", 6, {
+    createsUndead=true,
+    school="necromancy",
     mode="undead", chooser="caster", upcast=true, controlHours=24,
     note="New undead only. Confirm the corpses and nighttime casting with the GM.",
   })
   register("Danse Macabre", 5, {
+    createsUndead=true,
+    school="necromancy",
     mode="fixed", names={"Skeleton","Zombie"}, chooser="caster", count=5, countStep=2,
     concentration=60, statBonus=true, note="Select one record per corpse animated.",
   })
   register("Animate Objects", 5, {
+    school="transmutation",
     mode="objects", chooser="caster", budget=10, countStep=2, concentration=1,
     note="Choose one row per object. Size costs: Tiny/Small 1, Medium 2, Large 4, Huge 8.",
   })
   register("Tiny Servant", 3, {
+    school="transmutation",
     mode="fixed", names={"Tiny Servant"}, chooser="caster", countStep=2, minutes=480,
     note="Confirm there are enough eligible objects.",
   })
   register("Druid Grove", 6, {
+    school="abjuration",
     mode="fixed", names={"Awakened Tree"}, chooser="gm", count=4, minutes=1440, manualExpiration=true,
     note="Grove Guardians option only. Confirm eligible trees and track the grove duration.",
   })
   register("Create Homunculus", 6, {
+    school="transmutation",
     mode="fixed", names={"Homunculus"}, unique="homunculus", noReplace=true,
   })
   register("Create Magen", 7, {
+    school="transmutation",
     mode="fixed", names={"Demos Magen","Galvan Magen","Hypnos Magen"}, chooser="caster",
     note="GM: apply the maximum HP cost to the caster, equal to the Magen CR, minimum 1.",
   })
   register("Spiritual Weapon", 2, {
+    school="evocation",
     mode="weapon", upcast=true, initiative="share", unique="spiritualweapon", minutes=1, expireEnd=true,
     note="Place the token using the Combat Tracker. Use its Spiritual Weapon Strike bonus action to roll.",
   })
@@ -150,6 +198,48 @@ function match(name, level)
   if profile and (not level or level == 0 or profile.level == level) then
     return profile
   end
+end
+
+local actionProfiles = {
+  ["pact of the chain"]={"Find Familiar","chain","warlock",3},
+  ["wild companion"]={"Find Familiar","wild","druid",2},
+  ["faithful summons"]={"Conjure Animals","faithful","druid",14},
+  ["undying servitude"]={"Animate Dead","undying","warlock",5},
+  ["minions of chaos"]={"Conjure Elemental","minions","warlock",9},
+  ["limited wish"]={"Limited Wish","wish","warlock",14},
+  ["arcane abeyance"]={"Arcane Abeyance","store","wizard",10},
+  ["release arcane abeyance"]={"Release Arcane Abeyance","release"},
+}
+
+function actionProfile(name,level)
+  local base=match(name,level)
+  if base then return base end
+  local info=actionProfiles[normalize(name)]
+  if info then
+    return {name=info[1], resource=info[2], class=info[3], minimum=info[4], level=0}
+  end
+end
+
+function variant(base,resource)
+  local result={}
+  for k,v in pairs(base) do result[k]=v end
+  if resource=="wild" then
+    result.forms={"Fey"}
+  elseif resource=="faithful" then
+    result.groups=nil
+    result.chooser="caster"
+    result.count,result.cap=4,2
+    result.concentration,result.minutes,result.dismiss=nil,60,true
+  end
+  return result
+end
+
+-- Legacy one-action casts. Long cast times and the Druid Grove use are excluded.
+function limitedWishSpells()
+  return {"Animate Objects","Conjure Animals","Conjure Woodland Beings",
+    "Danse Macabre","Spirit of Death","Summon Aberration","Summon Beast",
+    "Summon Celestial","Summon Construct","Summon Draconic Spirit","Summon Elemental","Summon Fey",
+    "Summon Fiend","Summon Greater Demon","Summon Lesser Demons","Summon Shadowspawn","Summon Undead"}
 end
 
 function crValue(value)

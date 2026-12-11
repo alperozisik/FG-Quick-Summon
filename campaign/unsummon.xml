@@ -3,39 +3,46 @@
   <windowclass name="quicksummon_unsummon">
     <frame>utilitybox</frame>
     <windowmenu><nolink /></windowmenu>
-    <placement><size width="560" height="330" /><nosave /></placement>
-    <script>
-      function refresh()
-        title.setValue("Confirm Unsummon")
-        summons.setValue(QuickSummonUnsummon.describe())
-      end
-      function onClose()
-        QuickSummonUnsummon.closed()
-      end
-    </script>
+    <placement><size width="520" height="231" /><nosave /></placement>
+    <script file="campaign/unsummon_dialog.lua" />
     <sheetdata>
-      <windowtitlebar_utilitybox name="title" /><windowmenubar_utilitybox name="menubar" />
-      <stringcontrol name="warning">
-        <bounds>24,45,-24,60</bounds>
-        <font>sheettext</font><readonly /><multilinespacing>18</multilinespacing>
-        <static>Removing these summons clears their HP and conditions from the Combat Tracker. The last removal can be restored this session with /undounsummon.</static>
+      <windowtitlebar_utilitybox name="title" />
+      <windowmenubar_utilitybox name="menubar" />
+      <genericcontrol name="summonIcon"><bounds>24,44,55,55</bounds><disabled /></genericcontrol>
+      <tokencontrol name="summonToken"><bounds>24,44,55,55</bounds><disabled /></tokencontrol>
+      <label name="summonName"><bounds>92,43,265,24</bounds><font>sheetlabel</font></label>
+      <stringcontrol name="reason">
+        <bounds>92,68,263,36</bounds><font>sheettext</font><readonly /><multilinespacing>16</multilinespacing>
       </stringcontrol>
-      <stringcontrol name="summons">
-        <bounds>24,111,-24,154</bounds>
-        <font>sheettext</font><readonly /><multilinespacing>18</multilinespacing>
+      <genericcontrol name="ownerIcon"><bounds>368,46,34,34</bounds><disabled /></genericcontrol>
+      <tokencontrol name="ownerToken"><bounds>368,46,34,34</bounds><disabled /></tokencontrol>
+      <label name="ownerCaption"><bounds>412,44,85,19</bounds><static>Caster</static></label>
+      <stringcontrol name="ownerName">
+        <bounds>412,65,84,38</bounds><font>sheettext</font><readonly /><multilinespacing>16</multilinespacing>
       </stringcontrol>
+      <stringcontrol name="notice">
+        <bounds>24,112,472,60</bounds><font>sheettext</font><readonly /><multilinespacing>17</multilinespacing>
+      </stringcontrol>
+      <button_text name="previous">
+        <bounds>24,-44,28,27</bounds><state text="&lt;" />
+        <script>function onButtonPress() window.page(-1) end</script>
+      </button_text>
+      <label name="counter"><bounds>59,-42,48,25</bounds><center /></label>
+      <button_text name="next">
+        <bounds>108,-44,28,27</bounds><state text="&gt;" />
+        <script>function onButtonPress() window.page(1) end</script>
+      </button_text>
       <button_text name="ignore">
-        <bounds>-256,-48,108,30</bounds><state text="Ignore" />
-        <script>function onButtonPress() QuickSummonUnsummon.decide(false); end</script>
+        <bounds>-269,-44,128,27</bounds><state text="Ignore" />
+        <script>function onButtonPress() QuickSummonUnsummon.decide(false) end</script>
       </button_text>
       <button_text name="unsummon">
-        <bounds>-142,-48,118,30</bounds><state text="Unsummon" />
+        <bounds>-133,-44,109,27</bounds><state text="Unsummon" />
         <script>
-          function onInit() setColor("FFFF5252"); end
-          function onButtonPress() QuickSummonUnsummon.decide(true); end
+          function onInit() setColor("FFFF6565") end
+          function onButtonPress() QuickSummonUnsummon.decide(true) end
         </script>
       </button_text>
     </sheetdata>
   </windowclass>
 </root>
-

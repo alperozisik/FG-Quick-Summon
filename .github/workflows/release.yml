@@ -52,6 +52,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
+          awk -v heading="## [${RELEASE_TAG#v}] " '
+            index($0, heading) == 1 { printing = 1; next }
+            printing && /^## / { exit }
+            printing { print }
+          ' CHANGELOG.md > release/notes.md
+          gh release create "$RELEASE_TAG" --verify-tag --notes-file release/notes.md \
             --title "Quick Summon $RELEASE_TAG" \
-            release/QuickSummon.ext release/Spiritual_Weapon.png release/SHA256SUMS.txt
+            release/QuickSummon.ext release/Spiritual_Weapon.png release/Steel_Defender.png \
+            release/Eldritch_Cannon.png release/Tentacle_of_the_Deeps.png release/SHA256SUMS.txt

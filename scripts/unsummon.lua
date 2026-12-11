@@ -4,6 +4,7 @@ local nesting = 0
 local window
 local causes = {}
 local context
+local conflictApproved
 
 function reason(effect)
   return causes[DB.getPath(effect)]
@@ -46,6 +47,29 @@ local function write(node, children, links)
       end
     end
   end
+end
+
+function captureEffect(effect)
+  if not effect then return end
+  return {
+    path=DB.getPath(effect), parent=DB.getPath(DB.getChild(effect,"..")),
+    children=capture(effect), owner=DB.getOwner(effect),
+    holders=DB.getHolders and DB.getHolders(effect) or {},
+    cast=DB.getValue(effect,"qs_concentration_cast",""),
+    power=DB.getValue(effect,"qs_power",""),
+  }
+end
+
+local function restoreEffect(saved)
+  local existing=DB.findNode(saved.path)
+  if existing then return existing end
+  local parent=DB.findNode(saved.parent)
+  if not parent then return end
+  local effect=DB.createChild(parent)
+  write(effect,saved.children,{})
+  for _,holder in pairs(saved.holders) do DB.addHolder(effect,holder,false) end
+  if saved.owner and saved.owner~="" then DB.setOwner(effect,saved.owner) end
+  return effect
 end
 
 local function snapshot(node)
@@ -129,8 +153,16 @@ function undo()
     DB.setValue(node,"NPCowner","string",item.user)
     DB.setValue(node,"qs_assigned_user","string",item.user)
     if item.user ~= "" then
-      DB.addHolder(node,item.user,true)
-      if item.record then DB.addHolder(item.record,item.user,item.pet and true or false) end
+      local creature = ActorManager.getCreatureNode(node) or node
+      DB.setOwner(creature,item.user)
+      if item.record and item.record ~= creature then
+        DB.addHolder(item.record,item.user,item.pet and true or false)
+      end
+    end
+    local power=DB.findNode(DB.getValue(node,"qs_power",""))
+    if power and DB.getValue(power,"qs_endmode","")=="dismiss"
+        and DB.getValue(power,"qs_endcast","")=="" then
+      DB.setValue(power,"qs_endcast","string",DB.getValue(node,"qs_cast",""))
     end
     local placement = entry.token
     local map = placement and DB.findNode(placement.map)
@@ -148,11 +180,97 @@ function undo()
 end
 
 function describe()
-  local group = requests[1]
-  if not group then return "" end
-  local lines = {}
-  for _, item in ipairs(group) do lines[#lines+1] = item.name.." — "..item.reason end
-  return table.concat(lines, "\n")
+  local lines={}
+  for _,item in ipairs(requests[1] or {}) do lines[#lines+1]=item.name.." — "..item.reason end
+  return table.concat(lines,"\n")
+end
+
+local function currentItem(item)
+  local node=DB.findNode(item.path)
+  if node and DB.getValue(node,"qs_cast","")==item.cast then return node end
+end
+
+local function picture(node,name)
+  if node then
+    if DB.getPath(node):match("^charsheet%.[^.]+$") then
+      local portrait="portrait_"..DB.getName(node).."_charlist"
+      if Interface.isIcon(portrait) then return portrait,true end
+    end
+    local record=DB.findNode(DB.getValue(node,"qs_record","")) or node
+    local portrait=DB.getValue(record,"picture","")
+    if Interface.isToken(portrait) then return portrait,false end
+    local token=DB.getValue(node,"token","")
+    return UtilityManager.resolveDisplayToken(token,name),false
+  end
+  return UtilityManager.resolveDisplayToken("",name),false
+end
+
+function cards()
+  local rows={}
+  for _,item in ipairs(requests[1] or {}) do
+    local node=currentItem(item)
+    if node then
+      local owner=DB.findNode(DB.getValue(node,"qs_owner",""))
+      local ownerName=DB.getValue(owner,"name","Unknown caster")
+      local summonArt,summonIcon=picture(node,item.name)
+      local ownerArt,ownerIcon=picture(owner,ownerName)
+      rows[#rows+1]={name=item.name,reason=item.reason,owner=ownerName,
+        summonArt=summonArt,summonIcon=summonIcon,ownerArt=ownerArt,ownerIcon=ownerIcon}
+    end
+  end
+  return rows
+end
+
+local function conflicts(group)
+  local seen, found={},{}
+  for _,item in ipairs(group) do
+    local saved=item.concentration
+    if saved and currentItem(item) and DB.findNode(saved.parent) then
+      local caster=DB.findNode(DB.getValue(currentItem(item),"qs_owner",""))
+      local actor=ActorManager.resolveActor(caster)
+      if actor then
+        for _,info in ipairs(ActionSave.getConcentrationEffects(actor)) do
+          local path=DB.getPath(info.nodeEffect)
+          if path~=saved.path and not seen[path] then
+            local label=EffectVarManager.getEffectVarFromNode(info.nodeEffect,"sName","")
+            local name=label:match("^%s*([^;(]+)") or label
+            name=name:match("^%s*(.-)%s*$")
+            seen[path]=true
+            found[#found+1]={path=path,ct=info.nodeCT,effect=info.nodeEffect,name=name}
+          end
+        end
+      end
+    end
+  end
+  table.sort(found,function(a,b) return a.path<b.path end)
+  return found
+end
+
+local function restore(group)
+  local restored={}
+  for _,item in ipairs(group) do
+    local node=currentItem(item)
+    if node then
+      local saved=item.concentration
+      local effect
+      if saved then
+        effect=restored[saved.path] or restoreEffect(saved)
+        restored[saved.path]=effect
+      end
+      if effect then
+        DB.setValue(node,"qs_duration","string",DB.getPath(effect))
+        local power=DB.findNode(saved.power)
+        if power then
+          DB.setValue(power,"qs_endmode","string","concentration")
+          DB.setValue(power,"qs_endcast","string",item.cast)
+        end
+      end
+      if item.timer and (effect or not saved) then
+        local timer=restoreEffect(item.timer)
+        if timer then DB.setValue(node,"qs_timer","string",DB.getPath(timer)) end
+      end
+    end
+  end
 end
 
 local function show()
@@ -161,19 +279,48 @@ local function show()
 end
 
 function decide(confirm)
-  local group = table.remove(requests,1)
-  if confirm and group then remove(group) end
-  if #requests == 0 and window then
-    local closing = window
-    window = nil
+  local group=requests[1]
+  if not group then return end
+  local replacing={}
+  if not confirm then
+    replacing=conflicts(group)
+    local paths,names={},{}
+    for _,info in ipairs(replacing) do
+      paths[#paths+1]=info.path.."="..info.name
+      names[#names+1]=info.name
+    end
+    local signature=table.concat(paths,"|")
+    if signature~="" and conflictApproved~=signature then
+      conflictApproved=signature
+      window.showConflict("Restoring concentration will end: "..table.concat(names,", ")..".")
+      return
+    end
+  end
+  table.remove(requests,1)
+  conflictApproved=nil
+  batch(function()
+    if confirm then remove(group)
+    else
+      for _,info in ipairs(replacing) do
+        mark(info.effect,"Previous concentration restored")
+        EffectManager.expireEffectByNode(info.ct,info.effect,{bImmediate=true})
+      end
+      restore(group)
+    end
+  end)
+  if #requests==0 and window then
+    local closing=window
+    window=nil
     closing.close()
   else show() end
 end
 
 function closed()
   if not window then return end
-  window = nil
-  table.remove(requests,1)
+  window=nil
+  conflictApproved=nil
+  local group=table.remove(requests,1)
+  if group and #conflicts(group)==0 then restore(group) end
   show()
 end
 
@@ -185,7 +332,7 @@ local function flush()
   else requests[#requests+1] = group; show() end
 end
 
-function dismiss(node, why)
+function dismiss(node, why, concentration)
   local path = DB.getPath(node)
   local cast = DB.getValue(node,"qs_cast","")
   if cast == "" then return end
@@ -197,9 +344,12 @@ function dismiss(node, why)
       if item.path == path and item.cast == cast then return end
     end
   end
+  local timer=DB.findNode(DB.getValue(node,"qs_timer",""))
+  local savedTimer=(concentration or why=="Caster dismissed the summon") and captureEffect(timer)
   DB.setValue(node,"qs_duration","string","")
   QuickSummonLifetime.clear(node)
-  pending[#pending+1] = {path=path,cast=cast,name=DB.getValue(node,"name","Summon"),reason=why}
+  pending[#pending+1]={path=path,cast=cast,name=DB.getValue(node,"name","Summon"),reason=why,
+    concentration=concentration,timer=savedTimer}
   flush()
 end
 
@@ -253,6 +403,7 @@ function onTabletopInit()
     if health and ActorHealthManager.isDyingOrDeadStatus(health.sNewStatus) then
       return withReason("Caster fell to 0 HP or died",damage,source,target,roll,data)
     end
+    if data and (data.nConcentrationDamage or 0)>0 and QuickSummonFeatures.focusedOnDamage(target) then return end
     return damage(source,target,roll,data)
   end
   local decrement = EffectManager.processEffectDecrementDuration
