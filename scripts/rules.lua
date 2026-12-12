@@ -2,7 +2,7 @@ local profiles
 
 local function register(name, level, rule)
   rule.name, rule.level = name, level
-  profiles[name:lower()] = rule
+  profiles[normalize(name)] = rule
 end
 
 local function spirit(name, level, prefix, creature, forms, ac, hp, growth)
@@ -76,6 +76,37 @@ local function registerProfiles()
   register("Steel Defender", 0, {
     feature="defender", companion="Steel Defender", class="artificer", minimum=3,
     creature="Construct", initiative="after", unique="steeldefender",
+  })
+
+  register("Ranger's Companion", 0, {
+    feature="rangerbeast", class="ranger", minimum=3,
+    mode="catalog", chooser="caster", creature="Beast", cap=0.25, initiative="share",
+    unique="beastmaster", companion="Ranger's Companion",
+    note="Choose a Medium or smaller beast you can bond with. The GM adjudicates the eight-hour bond for a replacement.",
+  })
+  register("Primal Companion", 0, {
+    feature="primal", class="ranger", minimum=3,
+    mode="classcompanion", chooser="caster", creature="Beast", forms={"Land","Sea","Sky"},
+    initiative="share", unique="beastmaster", companion="Primal Companion",
+    note="Choose the creature's stat block. Its appearance can be set on the resulting NPC.",
+  })
+  register("Drake Companion", 0, {
+    feature="drake", class="ranger", minimum=3, paidRepeat=true,
+    mode="classcompanion", chooser="caster", creature="Dragon", forms={"Acid","Cold","Fire","Lightning","Poison"},
+    initiative="after", unique="drakecompanion", companion="Drake Companion",
+    note="Choose the drake's Draconic Essence. It sets its immunity, damage, and token color.",
+  })
+  register("Summon Wildfire Spirit", 0, {
+    feature="wildfire", class="druid", minimum=2,
+    mode="classcompanion", chooser="caster", creature="Elemental", initiative="after",
+    unique="wildfirespirit", companion="Wildfire Spirit", minutes=60,
+    note="The 10-foot summoning burst resolves once, when the GM places the spirit.",
+  })
+  register("Homunculus Servant", 0, {
+    feature="homunculus", class="artificer", minimum=2,
+    mode="classcompanion", chooser="caster", creature="Construct", initiative="after",
+    unique="homunculusservant", companion="Homunculus Servant",
+    note="Use after infusing the gem or crystal. The GM tracks the original infusion.",
   })
 
   register("Eldritch Cannon", 0, {
@@ -194,6 +225,7 @@ function match(name, level)
     registerProfiles()
   end
   local normalized = normalize(name):gsub(" legacy$", "")
+  if normalized=="wildfire spirit" then normalized="summon wildfire spirit" end
   local profile = profiles[normalized]
   if profile and (not level or level == 0 or profile.level == level) then
     return profile
@@ -276,6 +308,7 @@ function upcastNotice(p, slot)
     end
     return "Level 2: 1d8 + spellcasting modifier. +1d8 at slot levels 4, 6, and 8."
   end
+  if p.feature then return end
   if p.level<9 and not canScale(p) then
     return "Casting with a higher-level slot grants no additional benefit.",slot>p.level
   end
@@ -343,7 +376,21 @@ function matchesElement(npc,element)
   return elements and containsWords(elements,element) or false
 end
 
+function templateBase(name)
+  local first,last=name:lower():find("(template)",1,true)
+  if first then
+    return (name:sub(1,first-1)..name:sub(last+1)):gsub("%s+"," "):match("^%s*(.-)%s*$")
+  end
+end
+
+function rangerBeast(npc)
+  local size=normalize(npc.size):match("^%w+")
+  return normalize(npc.creature)=="beast" and not npc.isSwarm and not npc.isTemplate and npc.cr and npc.cr<=0.25
+    and (size=="tiny" or size=="small" or size=="medium")
+end
+
 function eligibility(p, npc, cap, option)
+  if p.feature=="rangerbeast" then return rangerBeast(npc) end
   if npc.isTemplate or npc.isSwarm then return false end
   if cap and (not npc.cr or npc.cr > cap) then return false end
   if p.creature and not ("/"..p.creature:lower().."/"):find("/"..npc.creature:lower().."/",1,true) then

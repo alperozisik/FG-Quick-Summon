@@ -73,4 +73,42 @@
   <icon name="qs_window_summon_shadowspawn" file="graphics/window_icons/summon_shadowspawn.png" />
   <icon name="qs_window_summon_undead" file="graphics/window_icons/summon_undead.png" />
   <icon name="qs_window_tiny_servant" file="graphics/window_icons/tiny_servant.png" />
+  <icon name="qs_feature_dancing" file="graphics/icons/animating_performance.png" />
+  <icon name="qs_feature_window_dancing" file="graphics/window_icons/animating_performance.png" />
+  <icon name="qs_feature_defender" file="graphics/icons/steel_defender.png" />
+  <icon name="qs_feature_window_defender" file="graphics/window_icons/steel_defender.png" />
+  <icon name="qs_feature_rangerbeast" file="graphics/icons/ranger_s_companion.png" />
+  <icon name="qs_feature_window_rangerbeast" file="graphics/window_icons/ranger_s_companion.png" />
+  <icon name="qs_feature_primal" file="graphics/icons/primal_companion.png" />
+  <icon name="qs_feature_window_primal" file="graphics/window_icons/primal_companion.png" />
+  <icon name="qs_feature_drake" file="graphics/icons/drake_companion.png" />
+  <icon name="qs_feature_window_drake" file="graphics/window_icons/drake_companion.png" />
+  <icon name="qs_feature_wildfire" file="graphics/icons/summon_wildfire_spirit.png" />
+  <icon name="qs_feature_window_wildfire" file="graphics/window_icons/summon_wildfire_spirit.png" />
+  <icon name="qs_feature_homunculus" file="graphics/icons/homunculus_servant.png" />
+  <icon name="qs_feature_window_homunculus" file="graphics/window_icons/homunculus_servant.png" />
+  <icon name="qs_feature_cannon" file="graphics/icons/eldritch_cannon.png" />
+  <icon name="qs_feature_window_cannon" file="graphics/window_icons/eldritch_cannon.png" />
+  <icon name="qs_feature_echo" file="graphics/icons/manifest_echo.png" />
+  <icon name="qs_feature_window_echo" file="graphics/window_icons/manifest_echo.png" />
+  <icon name="qs_feature_tentacle" file="graphics/icons/tentacle_of_the_deeps.png" />
+  <icon name="qs_feature_window_tentacle" file="graphics/window_icons/tentacle_of_the_deeps.png" />
+  <icon name="qs_feature_totem" file="graphics/icons/spirit_totem.png" />
+  <icon name="qs_feature_window_totem" file="graphics/window_icons/spirit_totem.png" />
+  <icon name="qs_feature_chain" file="graphics/icons/pact_of_the_chain.png" />
+  <icon name="qs_feature_window_chain" file="graphics/window_icons/pact_of_the_chain.png" />
+  <icon name="qs_feature_wild" file="graphics/icons/wild_companion.png" />
+  <icon name="qs_feature_window_wild" file="graphics/window_icons/wild_companion.png" />
+  <icon name="qs_feature_faithful" file="graphics/icons/faithful_summons.png" />
+  <icon name="qs_feature_window_faithful" file="graphics/window_icons/faithful_summons.png" />
+  <icon name="qs_feature_undying" file="graphics/icons/undying_servitude.png" />
+  <icon name="qs_feature_window_undying" file="graphics/window_icons/undying_servitude.png" />
+  <icon name="qs_feature_minions" file="graphics/icons/minions_of_chaos.png" />
+  <icon name="qs_feature_window_minions" file="graphics/window_icons/minions_of_chaos.png" />
+  <icon name="qs_feature_wish" file="graphics/icons/limited_wish.png" />
+  <icon name="qs_feature_window_wish" file="graphics/window_icons/limited_wish.png" />
+  <icon name="qs_feature_store" file="graphics/icons/arcane_abeyance.png" />
+  <icon name="qs_feature_window_store" file="graphics/window_icons/arcane_abeyance.png" />
+  <icon name="qs_feature_release" file="graphics/icons/release_arcane_abeyance.png" />
+  <icon name="qs_feature_window_release" file="graphics/window_icons/release_arcane_abeyance.png" />
 </root>

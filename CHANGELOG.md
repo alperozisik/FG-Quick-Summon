@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.27] - 2026-12-12
+
+- Added separate Legacy Beast Master actions for the PHB Ranger's Companion and Tasha's Primal Companion.
+- Added Drake Companion with Draconic Essence selection, scaling, and five matching token colors.
+- Added the Wildfire Spirit and Homunculus Servant template workflows. Wildfire resolves its one-time, caster-excluding burst when placed on the map.
+- Added a Show Templates checkbox to NPC selection. Named templates are hidden by default.
+- Added 19 class action icons to chat and the selection window.
+- Consolidated extension compatibility and documented chat commands, official Fantasy Grounds sources, and the bundled NPC artwork.
+
 ## [0.1.26] - 2026-12-11
 
 - Added 2014 Shepherd summons and Guardian Spirit tracking, familiar variants, slot-free summon features, pact-only Minions of Chaos, and Arcane Abeyance beads for supported summon spells.
@@ -72,5 +81,6 @@ First GitHub release.
 
 [0.1.23]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.23
 
+[0.1.27]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.27
 [0.1.26]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.26
 [0.1.24]: https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.1.24

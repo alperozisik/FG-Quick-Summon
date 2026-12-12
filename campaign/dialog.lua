@@ -56,6 +56,10 @@ function loadRevision()
   ritual.setStateText(0,"Ritual","Ritual")
   ritual.setStateText(1,"Ritual","Ritual")
   ritual.setValue(level==0 and 1 or 0)
+  local templateToggle=DB.getValue(node,"templateToggle",0)==1
+  showTemplates.setVisible(templateToggle)
+  templatesLabel.setVisible(templateToggle)
+  showTemplates.setValue(DB.getValue(node,"showTemplates",0))
   randomCount=DB.getValue(node,"minimum",1)
   rowSource=DB.getChild(node,"rows"..DB.getValue(node,"revision",0))
   if rowSource then
@@ -198,6 +202,15 @@ function pickSlot(index)
   end
   busy=true
   QuickSummon.submit(node,"slot",requested)
+end
+
+function toggleTemplates(value)
+  if busy then
+    showTemplates.setValue(DB.getValue(node,"showTemplates",0))
+    return
+  end
+  busy=true
+  QuickSummon.submit(node,"templates",nil,tostring(value))
 end
 
 function send(op)

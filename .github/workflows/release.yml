@@ -60,4 +60,5 @@ jobs:
           gh release create "$RELEASE_TAG" --verify-tag --notes-file release/notes.md \
             --title "Quick Summon $RELEASE_TAG" \
             release/QuickSummon.ext release/Spiritual_Weapon.png release/Steel_Defender.png \
-            release/Eldritch_Cannon.png release/Tentacle_of_the_Deeps.png release/SHA256SUMS.txt
+            release/Eldritch_Cannon.png release/Tentacle_of_the_Deeps.png \
+            release/Drake_*.png release/Wildfire_Spirit.png release/SHA256SUMS.txt

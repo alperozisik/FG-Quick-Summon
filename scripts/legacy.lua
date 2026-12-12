@@ -3,7 +3,8 @@ local features
 local resources={
   faithful={count=1,rest="long"}, undying={count=1,rest="long"}, minions={count=1,rest="long"},
   wish={count=1,rest="long"}, store={count=1,rest="short"},
-  totem={count=1,rest="short"}, cannon={count=1,rest="long"}, tentacle={rest="long"},
+  totem={count=1,rest="short"}, cannon={count=1,rest="long"}, drake={count=1,rest="long"},
+  primal={count=1,rest="long"}, tentacle={rest="long"},
 }
 local function path(key)
   return "qs_feature_uses."..key

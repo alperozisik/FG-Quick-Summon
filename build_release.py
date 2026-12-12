@@ -66,11 +66,17 @@ def build(output, expected_tag):
     finally:
         staged.unlink(missing_ok=True)
 
+    token_files = [
+        ("spiritual_weapon.png", "Spiritual_Weapon.png"),
+        ("steel_defender.png", "Steel_Defender.png"),
+        ("eldritch_cannon.png", "Eldritch_Cannon.png"),
+        ("tentacle_of_the_deeps.png", "Tentacle_of_the_Deeps.png"),
+        ("wildfire_spirit.png", "Wildfire_Spirit.png"),
+    ]
+    token_files.extend((f"drake_{essence.lower()}.png", f"Drake_{essence}.png")
+                       for essence in ("Acid", "Cold", "Fire", "Lightning", "Poison"))
     tokens = []
-    for source, name in (("spiritual_weapon.png", "Spiritual_Weapon.png"),
-                         ("steel_defender.png", "Steel_Defender.png"),
-                         ("eldritch_cannon.png", "Eldritch_Cannon.png"),
-                         ("tentacle_of_the_deeps.png", "Tentacle_of_the_Deeps.png")):
+    for source, name in token_files:
         token = output / name
         copyfile(ROOT / "art" / source, token)
         tokens.append(token)

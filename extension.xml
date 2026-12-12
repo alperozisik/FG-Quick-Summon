@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root version="4.1">
-  <announcement text="Quick Summon v0.1.26 loaded." font="emotefont" icon="qs_extension_icon" />
+  <announcement text="Quick Summon v0.1.27 loaded." font="emotefont" icon="qs_extension_icon" />
   <properties>
     <name>Quick Summon</name>
-    <version>0.1.26</version>
+    <version>0.1.27</version>
     <author>Quick Summon</author>
     <description>Spell-driven summoning for Fantasy Grounds 5E Legacy.</description>
     <ruleset><name>5E</name></ruleset>
@@ -12,6 +12,7 @@
     <includefile source="graphics/chat_icons.xml" />
     <script name="QuickSummonRules" file="scripts/rules.lua" />
     <script name="QuickSummonFeatures" file="scripts/features.lua" />
+    <script name="QuickSummonCompanions" file="scripts/companions.lua" />
     <script name="QuickSummonLegacy" file="scripts/legacy.lua" />
     <script name="QuickSummonUnsummon" file="scripts/unsummon.lua" />
     <script name="QuickSummonUndoCompat" file="scripts/undo_compat.lua" />

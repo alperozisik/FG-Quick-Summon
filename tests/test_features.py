@@ -10,6 +10,7 @@ for name, filename in (
     ("QuickSummonRules", "rules.lua"),
     ("QuickSummonFeatures", "features.lua"),
     ("QuickSummonLegacy", "legacy.lua"),
+    ("QuickSummonCompanions", "companions.lua"),
 ):
     script = (root / "scripts" / filename).read_bytes()
     source += (
@@ -130,6 +131,61 @@ assert(not legacy.spendFree(tentacleCast))
 local wish={character=char,resource="wish"}
 assert(legacy.spendFree(wish) and not legacy.spendFree(wish))
 assert(char["qs_feature_uses.wish"]>=1 and char["qs_feature_uses.wish"]<=4)
+local companions=QuickSummonCompanions
+assert(rules.match("Ranger's Companion").feature=="rangerbeast")
+assert(rules.match("Primal Companion").feature=="primal")
+assert(rules.match("Wildfire Spirit").feature=="wildfire")
+assert(rules.rangerBeast({size="Medium",creature="Beast",cr=0.25}))
+assert(rules.templateBase("Beast of the Land (Template)")=="Beast of the Land")
+assert(rules.templateBase("Beast (TEMPLATE) of the Sea")=="Beast of the Sea")
+assert(not rules.templateBase("Template Guardian"))
+assert(not rules.rangerBeast({size="Large",creature="Beast",cr=0.25}))
+assert(not rules.rangerBeast({size="Small",creature="Beast",cr=0.25,isSwarm=true}))
+assert(not rules.rangerBeast({size="Small",creature="Fey",cr=0.25}))
+assert(not rules.rangerBeast({size="Medium",creature="Beast",cr=0.5}))
+local drakeProfile=rules.match("Drake Companion")
+assert(#companions.candidates(drakeProfile,{})==0)
+local rows=companions.candidates(drakeProfile,{{normalized="drake companion",key="base"},
+  {normalized="drake companion template",key="template"}})
+assert(#rows==5 and rows[4].key=="template" and rows[4].form=="Lightning")
+char.classes={{name="Ranger",level=15}}
+local drake={}
+companions.build(drake,{character=char,profile=drakeProfile},rows[4])
+assert(drake.hp==80 and drake.ac==17 and drake.size=="Large")
+assert(drake.speed:find("fly 40",1,true) and drake.damageimmunities=="lightning")
+assert(drake.token=="tokens/QuickSummon/Drake_Lightning.png")
+assert(drake.actions[1].desc:find("+6 to hit",1,true) and drake.actions[1].desc:find("(2d6) lightning",1,true))
+assert(drake.reactions[1].desc:find("lightning",1,true))
+local beasts=companions.candidates(rules.match("Primal Companion"),{})
+local primal={}
+companions.build(primal,{character=char,profile=rules.match("Primal Companion")},beasts[3])
+assert(#beasts==3 and primal.hp==64 and primal.ac==16 and primal.hd=="15d6")
+assert(primal.actions[1].name=="Shred" and primal.actions[1].desc:find("(1d4 + 6)",1,true))
+local panther={hp=13,ac=12,skills="Perception +4, Stealth +6",senses="passive Perception 14",
+  actions={{name="Bite",desc="Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."}}}
+companions.build(panther,{character=char,profile=rules.match("Ranger's Companion")},{})
+assert(panther.hp==60 and panther.ac==15 and panther.skills=="Perception +7, Stealth +9")
+assert(panther.senses=="passive Perception 17" and panther.actions[1].desc:find("8 (1d6 + 5) piercing magic damage",1,true))
+char.classes={{name="Druid",level=6}}
+local spirit={}
+companions.build(spirit,{character=char,profile=rules.match("Summon Wildfire Spirit")},{})
+assert(spirit.hp==35 and spirit.qs_wildfire_dc==14 and spirit.actions[1].name=="Flame Seed")
+local marker={token=1,tokenrefnode="map"}
+local druid={token=2,tokenrefnode="map"}
+local ally={token=3,tokenrefnode="map"}
+local enemy={token=4,tokenrefnode="map"}
+local remote={token=5,tokenrefnode="map"}
+local otherMap={token=7,tokenrefnode="other"}
+local object={token=6,tokenrefnode="map",qs_map_entity="echo"}
+CombatManager={getTokenFromCT=function(node) return node.token end}
+Token={getDistanceBetween=function(a,b) if b==5 then return 15 end return 5 end}
+local burst=companions.wildfireTargets(marker,druid,{marker,druid,ally,enemy,remote,object,otherMap})
+assert(#burst==2 and burst[1]==ally and burst[2]==enemy)
+char.classes={{name="Artificer",level=6}}
+local homunculus={}
+companions.build(homunculus,{character=char,profile=rules.match("Homunculus Servant")},{})
+assert(homunculus.hp==10 and homunculus.hd=="6d4" and homunculus.skills=="Perception +6, Stealth +5")
+assert(homunculus.actions[1].name=="Force Strike" and homunculus.reactions[1].name=="Channel Magic")
 """,
     "class_features",
 )

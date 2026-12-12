@@ -127,9 +127,22 @@
         <text>Select randomly</text>
         <script>function onButtonPress() window.selectRandomly(); end</script>
       </button_text>
+      <buttoncontrol name="showTemplates">
+        <bounds>300,-46,18,18</bounds>
+        <invisible />
+        <state icon="button_checkoff" />
+        <state icon="button_checkon" />
+        <script>function onButtonPress() window.toggleTemplates(getValue()); end</script>
+      </buttoncontrol>
+      <label name="templatesLabel">
+        <bounds>322,-49,100,24</bounds>
+        <color>FFF0E1CB</color>
+        <static>Show Templates</static>
+        <invisible />
+      </label>
       <label name="selectionTotal">
         <color>FFF0E1CB</color>
-        <bounds>300,-49,210,24</bounds>
+        <bounds>429,-49,137,24</bounds>
         <invisible />
       </label>
       <button_text name="cancel">
