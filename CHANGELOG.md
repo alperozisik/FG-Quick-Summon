@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.30] - 2026-12-12
+
+- Moved the Confirm Unsummon buttons inward and increased the gap between them.
+
 ## [0.1.29] - 2026-12-12
 
 - Added separate Short Rest Duration and Long Rest Duration settings for summon timers and their linked concentration. Either rest type can skip summon duration handling.

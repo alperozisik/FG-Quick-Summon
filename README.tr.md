@@ -17,7 +17,7 @@
 2. Aynı sürümdeki PNG token dosyalarını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy.
 3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
 
-Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.29 loaded.** mesajı görünür. Bu sürüm **D&D 5E 2014** kurallarını destekler. **D&D 5.5E 2024** büyü otomasyonu kapsam dışındadır.
+Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.30 loaded.** mesajı görünür. Bu sürüm **D&D 5E 2014** kurallarını destekler. **D&D 5.5E 2024** büyü otomasyonu kapsam dışındadır.
 
 ## Uyumlu eklentiler
 

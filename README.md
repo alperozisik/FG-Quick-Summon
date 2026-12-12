@@ -17,7 +17,7 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 2. Put the PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder.
 3. Enable **Quick Summon** in the campaign launcher. Use a **D&D 5E 2014** campaign and load the NPC modules you want to use on the GM side.
 
-The chat announces **Quick Summon v0.1.29 loaded.** with the extension icon.
+The chat announces **Quick Summon v0.1.30 loaded.** with the extension icon.
 
 ## Compatible extensions
 

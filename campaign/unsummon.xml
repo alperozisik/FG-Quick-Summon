@@ -3,7 +3,7 @@
   <windowclass name="quicksummon_unsummon">
     <frame>utilitybox</frame>
     <windowmenu><nolink /></windowmenu>
-    <placement><size width="520" height="231" /><nosave /></placement>
+    <placement><size width="520" height="239" /><nosave /></placement>
     <script file="campaign/unsummon_dialog.lua" />
     <sheetdata>
       <windowtitlebar_utilitybox name="title" />
@@ -24,20 +24,20 @@
         <bounds>24,112,472,60</bounds><font>sheettext</font><readonly /><multilinespacing>17</multilinespacing>
       </stringcontrol>
       <button_text name="previous">
-        <bounds>24,-44,28,27</bounds><state text="&lt;" />
+        <bounds>24,-52,28,27</bounds><state text="&lt;" />
         <script>function onButtonPress() window.page(-1) end</script>
       </button_text>
-      <label name="counter"><bounds>59,-42,48,25</bounds><center /></label>
+      <label name="counter"><bounds>59,-50,48,25</bounds><center /></label>
       <button_text name="next">
-        <bounds>108,-44,28,27</bounds><state text="&gt;" />
+        <bounds>108,-52,28,27</bounds><state text="&gt;" />
         <script>function onButtonPress() window.page(1) end</script>
       </button_text>
       <button_text name="ignore">
-        <bounds>-269,-44,128,27</bounds><state text="Ignore" />
+        <bounds>-297,-52,128,27</bounds><state text="Ignore" />
         <script>function onButtonPress() QuickSummonUnsummon.decide(false) end</script>
       </button_text>
       <button_text name="unsummon">
-        <bounds>-133,-44,109,27</bounds><state text="Unsummon" />
+        <bounds>-145,-52,109,27</bounds><state text="Unsummon" />
         <script>
           function onInit() setColor("FFFF6565") end
           function onButtonPress() QuickSummonUnsummon.decide(true) end
