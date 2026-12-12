@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.29] - 2026-12-12
+
+- Added separate Short Rest Duration and Long Rest Duration settings for summon timers and their linked concentration. Either rest type can skip summon duration handling.
+- Fixed blank caster artwork in Confirm Unsummon when the character has a valid portrait asset or map token.
+- Refined the README’s first three workflow images and removed cursor overlays from the screenshots.
+
 ## [0.1.28] - 2026-12-12
 
 - Added a casting override to choose the spell level, including upcasts, without expending a spell slot.

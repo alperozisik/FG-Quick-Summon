@@ -1,6 +1,9 @@
 local deleting = {}
 local restSeen
 local deferredDeletes
+local shortRestOption="QUICKSUMMON_SHORT_REST_DURATION"
+local longRestOption="QUICKSUMMON_LONG_REST_DURATION"
+local roundsByDuration={["5m"]=50,["1h"]=600,["8h"]=4800,["7d"]=100800,manual=0}
 
 function add(node, minutes, rounds, initiative)
   if not node or (not minutes and not rounds) then return end
@@ -38,18 +41,20 @@ local function onTimerDeleted(effect)
 end
 
 local function restRounds(kind)
-  if kind=="short" then return 600 end
-  if kind=="long" or kind=="overnight" then return 4800 end
+  if kind=="short" then return roundsByDuration[OptionsManager.getOption(shortRestOption)] or 600 end
+  if kind=="long" or kind=="overnight" then return roundsByDuration[OptionsManager.getOption(longRestOption)] or 4800 end
   return ActionCore.getRestDuration(kind)
 end
 
 local function advanceTimer(effect, actor, kind)
+  local elapsed=restRounds(kind)
+  if elapsed==0 then return end
   local path=DB.getPath(effect)
   if restSeen and restSeen[path] then return end
   if restSeen then restSeen[path]=true end
   local remaining=EffectVarManager.getEffectVarFromNode(effect,"nDuration",0)
   if remaining<=0 then return end
-  remaining=remaining-restRounds(kind)
+  remaining=remaining-elapsed
   if remaining>0 then
     EffectVarManager.setEffectVarToNode(effect,"nDuration",remaining)
   else
@@ -98,7 +103,8 @@ local function advanceOwned(actor,kind,includeSource)
   for _,source in pairs(sources) do advanceTimer(source,actor,kind) end
 end
 
-local function breakRestConcentration(actor)
+local function breakRestConcentration(actor,kind)
+  if restRounds(kind)==0 then return end
   local ownerPath=casterPath(actor)
   local sources={}
   for _,node in pairs(CombatManager.getCombatantNodes()) do
@@ -121,7 +127,6 @@ local function restClassFeatures(actor,kind)
   restSeen[ownerPath]=true
   local character=DB.findNode(ownerPath)
   QuickSummonLegacy.rest(character,kind)
-
 end
 
 function restCaster(character,kind)
@@ -130,7 +135,7 @@ function restCaster(character,kind)
   restSeen=restSeen or {}
   QuickSummonUnsummon.batch(function()
     restClassFeatures(character,kind)
-    breakRestConcentration(character)
+    breakRestConcentration(character,kind)
     advanceOwned(character,kind,true)
   end)
   restSeen=outer
@@ -153,6 +158,12 @@ function onInit()
     end
     return
   end
+  OptionsManager.registerOption(shortRestOption,false,"Quick Summon","Short Rest Duration",
+    "option_entry_cycler",{baselabel="5 minutes",baseval="5m",labels="1 hour|8 hours|Not managed",
+      values="1h|8h|manual",default="1h"})
+  OptionsManager.registerOption(longRestOption,false,"Quick Summon","Long Rest Duration",
+    "option_entry_cycler",{baselabel="1 hour",baseval="1h",labels="8 hours|7 days|Not managed",
+      values="8h|7d|manual",default="8h"})
   DB.addHandler("combattracker.list.*.effects.*","onDelete",onTimerDeleted)
 
   local normalDelete=CombatManager.deleteCombatant
@@ -195,7 +206,7 @@ function onInit()
     -- Process first: caster concentration expiry can delete summons during rest.
     local ok,result=pcall(QuickSummonUnsummon.batch,function()
       restClassFeatures(actor,kind)
-      breakRestConcentration(actor)
+      breakRestConcentration(actor,kind)
       advanceOwned(actor,kind,false)
       return normalActorRest(actor,kind)
     end)

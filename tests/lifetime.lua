@@ -2,7 +2,12 @@ local nodes,combatants,handlers={},{},{}
 local serial,removed,baseRests=0,0,0
 local warn=false
 local shown
-OptionsManager={isOption=function(_,choice) return choice=="no" and not warn end}
+local restOptions={}
+OptionsManager={
+  isOption=function(_,choice) return choice=="no" and not warn end,
+  getOption=function(option) return restOptions[option] end,
+  registerOption=function() end,
+}
 ChatManager={SystemMessage=function() end}
 Interface={openWindow=function()
   shown={refresh=function() end,showConflict=function(message) shown.conflict=message end,close=function() QuickSummonUnsummon.closed() end}
@@ -158,6 +163,7 @@ QuickSummonLifetime.onInit()
 local function reset()
   nodes,combatants={},{}
   removed,baseRests=0,0
+  restOptions={}
 end
 local function caster()
   local char=make("charsheet.caster")
@@ -227,6 +233,34 @@ assert(not e)
 e=EffectManager.addEffectByTable(pc,{sName="Unrelated",nDuration=20000})
 CombatManager.rest("long")
 assert(e.values.nDuration==5600 and baseRests==1)
+
+-- Durations are independent and apply to both the summon and linked concentration.
+local shortOption="QUICKSUMMON_SHORT_REST_DURATION"
+local longOption="QUICKSUMMON_LONG_REST_DURATION"
+reset(); char,pc=caster(); n,e=summon(20000)
+local restSource=EffectManager.addEffectByTable(pc,{sName="Summon Fey (C)",nDuration=200000})
+n.values.qs_duration=restSource.path
+restOptions[shortOption]="5m"
+restOptions[longOption]="7d"
+QuickSummonLifetime.restCaster(char,"short")
+assert(e.values.nDuration==199950 and restSource.values.nDuration==199950)
+CombatManager.rest("long")
+assert(e.values.nDuration==99150 and restSource.values.nDuration==99150)
+restOptions[shortOption]="8h"
+restOptions[longOption]="1h"
+CombatManager.rest("short")
+EffectManagerD20.clearRestExpiringEffectsByActor(pc,"long")
+assert(e.values.nDuration==93750 and restSource.values.nDuration==93750)
+
+-- An unmanaged rest leaves the summon and its concentration alone.
+restOptions[shortOption]="manual"
+restOptions[longOption]="manual"
+n.values.qs_break_hostile=1
+local unrelated=EffectManager.addEffectByTable(pc,{sName="Unrelated",nDuration=20000})
+CombatManager.rest("short")
+QuickSummonLifetime.restCaster(char,"long")
+assert(e.values.nDuration==93750 and restSource.values.nDuration==93750 and removed==0)
+assert(unrelated.values.nDuration==19400 and baseRests==1)
 
 -- Migrate the actual remaining duration; lock CT and Pets sheets and repair SW.
 reset(); char,pc=caster(); n,e=summon(nil)
@@ -357,6 +391,20 @@ delete(returned)
 DB.getValue=getValue
 assert(QuickSummonUnsummon.describe():find("Failed concentration save",1,true))
 assert(nodes[n.path] and n.values.qs_timer=="")
+DB.getName=function(node) return node.path:match("[^.]+$") end
+Interface.isIcon=function() return true end -- FG can have a blank identity icon.
+Interface.isToken=function(asset) return asset=="portrait.jpg" or asset=="map-token.png" end
+UtilityManager={resolveDisplayToken=function(token) return Interface.isToken(token) and token or "letter-token" end}
+char.values.portrait="portrait.jpg"
+char.values.token="map-token.png"
+local card=QuickSummonUnsummon.cards()[1]
+assert(card.ownerArt=="portrait.jpg" and not card.ownerIcon)
+char.values.portrait=nil
+card=QuickSummonUnsummon.cards()[1]
+assert(card.ownerArt=="map-token.png" and not card.ownerIcon)
+char.values.token=nil
+card=QuickSummonUnsummon.cards()[1]
+assert(card.ownerArt=="letter-token" and not card.ownerIcon)
 normal.creature=char
 local newer=EffectManager.addEffectByTable(normal,{sName="Bless (C)",nDuration=7})
 QuickSummonUnsummon.decide(false)

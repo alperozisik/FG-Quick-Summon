@@ -3,6 +3,7 @@
 - This checkout is the source of truth for Quick Summon. Release instructions apply to the maintainer. External contributions go through pull requests.
 - Every release must update GitHub and the local Fantasy Grounds extension. Keep the manifest version, load announcement, both READMEs, and changelog in sync.
 - Link each named third-party extension to its Fantasy Grounds Forge listing at least once per documentation file where it appears.
+- Research D&D book and rules references in the [Fantasy Grounds Online Library](https://www.fantasygrounds.com/library/). Link to the Library book or the relevant rules section when it has a direct link. Preserve the Library URL if an unauthenticated check redirects to the Store. Use Store links only when the user asks for purchase information.
 - Keep the individual spell, class feature, and NPC artwork previews in both READMEs current. Keep map-token assets separate from the extension archive.
 - Run `python build_release.py --tag vX.Y.Z` and the relevant behavior checks before release.
 - Install `release/QuickSummon.ext` in the Fantasy Grounds `extensions` directory and verify its checksum. Update `tokens/QuickSummon/Spiritual_Weapon.png` if the artwork changed. The user controls `/reload`.

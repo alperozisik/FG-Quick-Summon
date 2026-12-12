@@ -6,7 +6,7 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 
 | 1 · Find the action | 2 · Cast in Combat mode | 3 · Follow the prompts | 4 · Use the ready NPC | 5 · Decide when it leaves |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/assets/flow-actions.png" alt="Spell in the Actions tab" width="145" /> | <img src="docs/assets/flow-cast.png" alt="Cast control in Combat mode" width="145" /> | <img src="docs/assets/flow-options.png" alt="Summon choices" width="145" /> | <img src="docs/assets/flow-tracker.png" alt="Summon in the Combat Tracker" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon controls" width="145" /> |
+| <img src="docs/assets/flow-actions.png" alt="Summon powers listed in Actions" width="170" /> | <img src="docs/assets/flow-cast.png" alt="Use Power button" width="54" /> | <img src="docs/assets/flow-options.png" alt="Invisible Stalker in the GM’s list" width="170" /> | <img src="docs/assets/flow-tracker.png" alt="Summon in the Combat Tracker" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon controls" width="145" /> |
 | Open the spell or class feature in **Actions**. | Click **Use Power / Cast**. | The player and GM get the choices their spell or feature calls for. | The NPC enters the tracker with stats calculated for the caster and spell level, including upcasting. | With confirmation on, the GM chooses **Unsummon** or **Ignore**. |
 
 [Download Quick Summon free](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
@@ -17,7 +17,7 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 2. Put the PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder.
 3. Enable **Quick Summon** in the campaign launcher. Use a **D&D 5E 2014** campaign and load the NPC modules you want to use on the GM side.
 
-The chat announces **Quick Summon v0.1.28 loaded.** with the extension icon.
+The chat announces **Quick Summon v0.1.29 loaded.** with the extension icon.
 
 ## Compatible extensions
 
@@ -127,8 +127,11 @@ Use an Actions entry with the indicated name. Put the owner on the Combat Tracke
 
 - A temporary summon carries a **Summoned Creature** effect with its remaining duration in rounds. Expiring or removing this effect dismisses the summon from the Combat Tracker and removes its linked companion record. Duration advances through FG turns and rest commands, rather than real-world elapsed time.
 - Timer initiative is captured from the **active CT actor when casting starts**, including reaction casts on another actor’s turn. Later chooser steps retain that value. Spiritual Weapon expires at turn end: its Initiative Adjust is the captured value minus **0.1** (for example, 13 becomes 12.9). This applies to newly started casts; existing timers retain their initiative.
-- Short rest subtracts **1 hour**; long rest subtracts **8 hours**. Both party rest and the caster’s individual rest are supported, including a rest started on the player’s character sheet. A party rest decrements each timer once.
-- For **Conjure Elemental** and **Conjure Fey**, a caster’s short or long rest breaks concentration **before** elapsed time is applied: the creature remains on the CT as hostile, loses its Summoned Creature timer, and loses its linked companion record. This also works if party rest visits the summon before the caster.
+- In **Options → Quick Summon**, set the elapsed time for each rest type independently.
+  - **Short Rest Duration** offers 5 minutes, **1 hour (default)**, 8 hours, or **Not managed**.
+  - **Long Rest Duration** offers 1 hour, **8 hours (default)**, 7 days, or **Not managed**.
+  - These options apply to party rests and individual rests, including rests started from a player’s character sheet. A party rest subtracts the selected time once from each timer. **Not managed** leaves the summon’s timer and linked concentration as they were before that rest.
+- For **Conjure Elemental** and **Conjure Fey**, a caster’s managed short or long rest breaks concentration **before** elapsed time is applied: the creature remains on the CT as hostile, loses its Summoned Creature timer, and loses its linked companion record. This also works if party rest visits the summon before the caster.
 - Concentration remains linked to the caster. If concentration loss turns a creature hostile, its Summoned Creature effect is removed **without dismissing it**, and the GM takes over. Special delayed disappearance remains a GM ruling.
 - Permanent creations, familiars, and steeds do not receive a temporary lifetime timer. A creature brought through Gate stays when the portal ends. Animate Dead/Create Undead control limits are distinct from creature lifetimes and remain manual. Druid Grove guardians receive the ordinary 24-hour grove duration; the GM handles permanent groves separately.
 - When the campaign opens, existing managed summon sheets are locked, Spiritual Weapon regains a missing Incapacitated effect, and any existing linked duration is transferred to a Summoned Creature timer using its remaining rounds.

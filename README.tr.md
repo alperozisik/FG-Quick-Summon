@@ -6,7 +6,7 @@
 
 | 1 · Aksiyonu bul | 2 · Combat modunda kullan | 3 · Seçimleri yap | 4 · Hazır NPC’yi kullan | 5 · Ne zaman gideceğine karar ver |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/assets/flow-actions.png" alt="Actions sekmesinde büyü" width="145" /> | <img src="docs/assets/flow-cast.png" alt="Combat modunda Cast düğmesi" width="145" /> | <img src="docs/assets/flow-options.png" alt="Çağırma seçimleri" width="145" /> | <img src="docs/assets/flow-tracker.png" alt="Combat Tracker’da çağrılan NPC" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon düğmeleri" width="145" /> |
+| <img src="docs/assets/flow-actions.png" alt="Actions sekmesinde summon aksiyonları" width="170" /> | <img src="docs/assets/flow-cast.png" alt="Use Power düğmesi" width="54" /> | <img src="docs/assets/flow-options.png" alt="GM seçim listesinde Invisible Stalker" width="170" /> | <img src="docs/assets/flow-tracker.png" alt="Combat Tracker’da çağrılan NPC" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon düğmeleri" width="145" /> |
 | Büyüyü veya sınıf özelliğini **Actions** altında aç. | **Use Power / Cast** düğmesine bas. | Oyuncu ve GM, büyü veya özelliğin kendilerine bıraktığı seçimleri yapar. | NPC, karaktere ve upcast dahil kullanılan büyü seviyesine göre hesaplanmış halde CT’ye eklenir. | Onay açıkken GM, **Unsummon** veya **Ignore** seçer. |
 
 [Quick Summon’ı ücretsiz indir](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [English](README.md) · [Değişiklik günlüğü](CHANGELOG.md)
@@ -17,7 +17,7 @@
 2. Aynı sürümdeki PNG token dosyalarını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy.
 3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
 
-Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.28 loaded.** mesajı görünür. Bu sürüm **D&D 5E 2014** kurallarını destekler. **D&D 5.5E 2024** büyü otomasyonu kapsam dışındadır.
+Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.29 loaded.** mesajı görünür. Bu sürüm **D&D 5E 2014** kurallarını destekler. **D&D 5.5E 2024** büyü otomasyonu kapsam dışındadır.
 
 ## Uyumlu eklentiler
 
@@ -121,8 +121,11 @@ Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olma
 
 - Süreli summon’ın üzerinde **Summoned Creature** efekti bulunur. Bu efekt bittiğinde veya kaldırıldığında summon CT’den ve bağlı NPC kaydından silinir. Süre FG turları ve rest komutlarıyla ilerler; gerçek zaman sayacı değildir.
 - Sayaç initiative’i, reaksiyon cast’leri dahil, **cast başladığında CT’de aktif olan aktörden** alınır. Seçim penceresi açıkken tur değişse bile korunur. Spiritual Weapon tur sonunda bittiği için Initiative Adjust bu değerden **0,1** düşürülür: 13 → 12,9. Yeni cast’lerde uygulanır; mevcut sayaçların initiative’i korunur.
-- Short rest **1 saat**, long rest **8 saat** düşürür. Toplu rest ve caster’ın kendi sayfasından yapılan rest desteklenir. Toplu rest aynı sayacı iki kez azaltmaz.
-- **Conjure Elemental** ve **Conjure Fey** için caster’ın short/long rest’i önce konsantrasyonu bozar: yaratık CT’de hostile olarak kalır, Summoned Creature sayacı kaldırılır ve bağlı companion kaydı silinir. Toplu rest’in önce summon’a uğraması sonucu değiştirmez.
+- **Options → Quick Summon** altında her dinlenme türünün süresini ayrı seçebilirsin.
+  - **Short Rest Duration** seçenekleri 5 dakika, **1 saat (varsayılan)**, 8 saat ve **Not managed**.
+  - **Long Rest Duration** seçenekleri 1 saat, **8 saat (varsayılan)**, 7 gün ve **Not managed**.
+  - Ayarlar toplu dinlenmede ve oyuncunun karakter kağıdından başlatabildiği bireysel dinlenmede geçerli. Toplu dinlenme her sayaçtan seçilen süreyi bir kez düşürür. **Not managed**, o dinlenmede summon sayacını ve bağlı konsantrasyonu olduğu gibi bırakır.
+- **Conjure Elemental** ve **Conjure Fey** için caster yönetilen bir short veya long rest aldığında önce konsantrasyon bozulur. Yaratık CT’de hostile olarak kalır, Summoned Creature sayacı kaldırılır ve bağlı companion kaydı silinir. Toplu rest’in önce summon’a uğraması sonucu değiştirmez.
 - Konsantrasyon bağlantısı caster’da kalır. Konsantrasyon kaybıyla hostile’a dönen yaratığın Summoned Creature efekti, **yaratık silinmeden** kaldırılır; kontrol DM’e geçer. Özel gecikmeli kaybolma durumları DM tarafından yönetilir.
 - Kalıcı yaratıklar, familiar ve steed süre sayacı almaz. Gate kapanınca getirilen yaratık kalır. Animate Dead/Create Undead kontrol süresi, yaratığın ömründen ayrıdır. Druid Grove koruyucularında olağan 24 saat kullanılır; kalıcı grove ayrı yönetilir.
 - Kampanya açılırken mevcut summon sayfaları kilitlenir ve Spiritual Weapon’ın eksik Incapacitated efekti tamamlanır. Eski süre efekti bulunan summon’lara, kalan tur sayısı korunarak yeni sayaç eklenir.

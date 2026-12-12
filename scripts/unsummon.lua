@@ -193,8 +193,11 @@ end
 local function picture(node,name)
   if node then
     if DB.getPath(node):match("^charsheet%.[^.]+$") then
+      local asset=DB.getValue(node,"portrait","")
+      if Interface.isToken(asset) then return asset,false end
       local portrait="portrait_"..DB.getName(node).."_charlist"
-      if Interface.isIcon(portrait) then return portrait,true end
+      if (asset~="" or DB.getValue(node,"token","")=="portrait_"..DB.getName(node).."_token")
+          and Interface.isIcon(portrait) then return portrait,true end
     end
     local record=DB.findNode(DB.getValue(node,"qs_record","")) or node
     local portrait=DB.getValue(record,"picture","")
@@ -373,7 +376,7 @@ end
 
 function onInit()
   if not Session.IsHost then return end
-  OptionsManager.registerOption2(option,false,"Quick Summon","Warn before auto unsummon",
+  OptionsManager.registerOption(option,false,"Quick Summon","Warn before auto unsummon",
     "option_entry_cycler",{labels="No",values="no",baselabel="Yes",baseval="yes",default="yes"})
   Comm.registerSlashHandler("undounsummon",undo)
 end
