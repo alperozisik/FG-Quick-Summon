@@ -153,7 +153,30 @@ EffectManager={addEffectByTable=function(node,data)
 end}
 assert(add({character=character,id="cast",profile={faction="friend"}}, {weapon=true}, nil)==ct)
 assert(labels.Incapacitated and labels.NOREACTION and values.locked==1)
+-- The casting level can be higher than the highest slot without spending a slot.
+local slotData=find(onCommand,"slotData")
+local spend=find(onCommand,"spend")
+assert(slotData and spend)
+local slots={
+  ["powermeta.spellslots5.max"]=2,
+  ["powermeta.spellslots6.max"]=1,
+  ["powermeta.spellslots6.used"]=1,
+}
+DB.getValue=function(node,path,default) assert(node==character); return slots[path] or default end
+local cast={character=character,profile={level=5}}
+slotData(cast)
+assert(cast.slot==5 and cast.highest==6 and cast.available[6]==0)
+cast.skipSlot=true
+slotData(cast)
+assert(cast.highest==9 and cast.available[6]==1 and cast.available[9]==1)
+cast.slot=6
+PowerManager5E={consumeSpellSlot=function() error("Override must not spend any slot") end}
+assert(spend(cast))
+assert(slots["powermeta.spellslots6.used"]==1)
+cast.skipSlot=false
+slotData(cast)
+assert(cast.highest==6 and cast.available[6]==0)
 '''
 source = (ROOT / "scripts/manager.lua").read_bytes() + b"\n" + harness.encode()
 run(source, "auto_assign_regression")
-print("PASS: auto assignment, optional Pets, removal, hostile detachment and failed insertion (FG Lua 5.1; mocked FG services)")
+print("PASS: auto assignment, optional Pets, removal, hostile detachment, failed insertion and slot-free upcasting")

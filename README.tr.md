@@ -1,8 +1,15 @@
 # Quick Summon
 
-[English](README.md) · [Son sürümü indir](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [Değişiklik günlüğü](CHANGELOG.md)
+<img src="art/branding/quick_summon.png" alt="Quick Summon" width="112" />
 
-**Quick Summon**, Fantasy Grounds Unity **5E Legacy (2014)** karakter sayfasındaki **Actions → Cast** düğmesinden başlayan bir çağırma eklentisidir. 36 büyü ve desteklenen sınıf özellikleri için yaratık seçimini, kaynak tüketimini, Combat Tracker kaydını ve ölçeklenen değerleri yönetir.
+**Quick Summon**, Fantasy Grounds Unity’de **D&D 5E 2014** için ücretsiz bir eklenti. Uygun NPC’yi aramak, değerlerini hesaplamak ve Combat Tracker’ı hazırlamak karmaşık bir çağırmada on dakikayı aşabilir. Quick Summon bu hazırlığı karakter kağıdından birkaç saniyede tamamlar. Gereken seçimler sırayla oyuncunun ve GM’in önüne gelir.
+
+| 1 · Aksiyonu bul | 2 · Combat modunda kullan | 3 · Seçimleri yap | 4 · Hazır NPC’yi kullan | 5 · Ne zaman gideceğine karar ver |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/assets/flow-actions.png" alt="Actions sekmesinde büyü" width="145" /> | <img src="docs/assets/flow-cast.png" alt="Combat modunda Cast düğmesi" width="145" /> | <img src="docs/assets/flow-options.png" alt="Çağırma seçimleri" width="145" /> | <img src="docs/assets/flow-tracker.png" alt="Combat Tracker’da çağrılan NPC" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon düğmeleri" width="145" /> |
+| Büyüyü veya sınıf özelliğini **Actions** altında aç. | **Use Power / Cast** düğmesine bas. | Oyuncu ve GM, büyü veya özelliğin kendilerine bıraktığı seçimleri yapar. | NPC, karaktere ve upcast dahil kullanılan büyü seviyesine göre hesaplanmış halde CT’ye eklenir. | Onay açıkken GM, **Unsummon** veya **Ignore** seçer. |
+
+[Quick Summon’ı ücretsiz indir](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [English](README.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
 ## Kurulum
 
@@ -10,7 +17,7 @@
 2. Aynı sürümdeki PNG token dosyalarını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy.
 3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
 
-Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.27 loaded.** mesajı görünür. Açık kampanyada güncelleme için [Chat komutları](#chat-komutları) bölümüne bak.
+Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.28 loaded.** mesajı görünür. Bu sürüm **D&D 5E 2014** kurallarını destekler. **D&D 5.5E 2024** büyü otomasyonu kapsam dışındadır.
 
 ## Uyumlu eklentiler
 
@@ -22,21 +29,34 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 | [Pets](https://forge.fantasygrounds.com/shop/items/1960/view) | Otomatik atama açıkken yeni dost summon ve companion’ı sahibinin Pets listesine CT’ye bağlı kayıt olarak ekler. CT’den kaldırılınca kayıt da gider. Düşmana dönen yaratık listeden çıkar ve DM kontrolünde kalır. Geri alma, erişilebilir bağlantıyı geri kurabilir. |
 | [Polymorphism](https://forge.fantasygrounds.com/shop/items/156/view) | Wild Shape sırasında CT kaydı değişse bile summon’ı aynı konsantrasyon kullanımına bağlı tutar. |
 | [5e Undo Last Damage/Heal](https://forge.fantasygrounds.com/shop/items/719/view) | Mevcut formdaki hasar geri alınırken Wild Shape efektini korur. |
-| [AoE Effects](https://forge.fantasygrounds.com/shop/items/32/view) | Wildfire patlamasının 10 ft. aurasını gösterebilir. İlk save ve hasar Quick Summon tarafından çözülür. |
 
 ## Çağırma akışı
 
 - **Actions → Cast** düğmesine bas. Eklenti büyü adını ve varsa kayıtlı taban seviyesini eşleştirir.
-- Slot seçimi açılırsa en düşük kullanılabilir slot seçili gelir. Dolu ve tükenmiş slotlar arasındaki fark düğmelerde görünür. Upcast notu hangi seviyenin ek fayda sağladığını belirtir.
+- Slot seçimi açılırsa en düşük kullanılabilir slot seçili gelir. Dolu ve tükenmiş slotlar arasındaki fark düğmelerde görünür. Upcast notu hangi seviyenin ek fayda sağladığını belirtir. **Do not expend a spell slot** kutusunu işaretlersen üst seviye dahil büyü seviyesini seçip slot harcamadan çağırabilirsin.
 - Oyuncunun seçtiği form veya CR/adet kombinasyonundan sonra, büyü gerektiriyorsa GM uygun yaratığı seçer. Tek geçerli sonuç varsa akış otomatik ilerleyebilir.
 - GM adayın adının solundaki bağlantıyla kaynak NPC sayfasını açabilir. Oyuncunun listesinde ad, tür ve CR görünür. Kataloğa GM’e açık modüller de girer ve bu modüllerdeki aday adları oyuncuya görünebilir.
 - **Refresh**, modülleri ve slot durumunu yeniden okur. Penceredeki aday seçimleri sıfırlanır. **Select randomly**, en az iki geçerli aday arasından seçim yapar. **Animate Objects** için mümkün olan en yüksek boyut bütçesini doldurur.
-- **Confirm** ile yaratıklar CT’ye eklenir ve kullanılan slot chat’te bildirilir. Uygunsa konsantrasyon veya süre efekti eklenir. GM token’ı CT’den haritaya sürükler.
+- **Confirm** ile yaratıklar CT’ye eklenir ve büyü seviyesi ve slot harcanıp harcanmadığı chat’te bildirilir. Uygunsa konsantrasyon veya süre efekti eklenir. GM token’ı CT’den haritaya sürükler.
 - **Cancel** veya pencereyi kapatma, bekleyen çağırmayı iptal eder. Counterspell’i masanın normal akışında yönet.
 
-**Conjure Elemental**, DM listesini oyuncunun seçtiği Air/Earth/Fire/Water elementine ve slotun CR sınırına göre filtreler. Element etiketi, adında element geçen kayıtlar ve bilinen Legacy aileleri desteklenir. Elementi belirlenemeyen özel kayıtlar gösterilmez; bunlara `Elemental (air)` gibi bir type etiketi verilebilir. Conjure Minor Elementals bundan etkilenmez.
+**Conjure Elemental**, DM listesini oyuncunun seçtiği Air/Earth/Fire/Water elementine ve slotun CR sınırına göre filtreler. Element etiketi, adında element geçen kayıtlar ve D&D 5E 2014’teki bilinen elemental aileleri desteklenir. Elementi belirlenemeyen özel kayıtlar gösterilmez; bunlara `Elemental (air)` gibi bir type etiketi verilebilir. Conjure Minor Elementals bundan etkilenmez.
 
 **Show Templates**, adı **(Template)** içeren uygun NPC kayıtlarını gösterir. Her summon için başlangıçta kapalıdır. Rastgele seçim yalnızca görünen seçenekleri kullanır.
+
+### Oyun içi örnek · Conjure Elemental
+
+**1. Oyuncu büyü seviyesini ve elementi seçer.** **Combat** modunda Conjure Elemental satırından **Cast** düğmesine bas. Bu örnekte oyuncu **Air** ve **6th level** seçiyor, **Do not expend a spell slot** kutusunu işaretliyor. **Confirm** ile yaratık seçimi GM’e geçiyor.
+
+![Oyuncunun Conjure Elemental penceresinde Air ve 6. seviye seçili](docs/assets/conjure-elemental-player.png)
+
+**2. GM yaratığı seçer.** Yüklü modüllerdeki uygun air elemental kayıtları listelenir. 6. seviyede CR üst sınırı 6’dır. GM **Invisible Stalker** seçip onaylar.
+
+![GM penceresinde uygun air elemental kayıtları ve seçili Invisible Stalker](docs/assets/conjure-elemental-gm.png)
+
+**3. Summon oyuna girer.** Quick Summon yaratığı CT’ye ekler, konsantrasyonu caster’a bağlar ve slot seçimini chat’te bildirir. GM token’ı haritaya yerleştirebilir.
+
+![Combat Tracker’da Mira ve Invisible Stalker](docs/assets/conjure-elemental-tracker.png)
 
 ## Combat Tracker
 
@@ -48,23 +68,24 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 
 ## Unsummon ve geri alma
 
+![Çağrılan yaratığı, caster’ı ve Unsummon ile Ignore düğmelerini gösteren GM onay penceresi](docs/assets/confirm-unsummon.png)
+
 - **Warn before auto unsummon** varsayılan olarak **Yes**. DM yaratığı, caster’ı ve kaldırma nedenini görür. Görsel sırası portre, 2D token ve FG harf token’ıdır. Grupta birden fazla yaratık varsa oklarla gezilir. **Unsummon** grubu kaldırır. **Ignore** grubu tutar ve silinen konsantrasyonla bağlı sayacı kalan tur, initiative, kaynak ve hedefleriyle geri getirir. Yeni konsantrasyon varsa pencere etkilenecek efekti adlandırır ve **Restore** onayını bekler. Ayardaki **No** pencereyi atlar.
 - Geri alma için [Chat komutları](#chat-komutları) bölümüne bak. Elle silinen CT kayıtları kapsam dışıdır. Süresi bitmiş konsantrasyon ve summon sayaçları atlanır.
 
 ## Chat komutları
 
-| Komut | Yetki | Ne yapar? |
-| --- | --- | --- |
-| `/undounsummon` | GM | Quick Summon’ın son kaldırma işlemindeki bütün yaratıkları HP, condition, initiative ve erişilebilir harita ve companion bağlantılarıyla geri getirir. Geri alma belleği açık GM oturumuna aittir. |
-| `/reload` | GM | Fantasy Grounds’un yerleşik komutu. Eklenti dosyasını değiştirdikten sonra bağlı oyuncu yokken kampanyayı yeniden yükler. Quick Summon’ın geri alma belleği temizlenir. [Fantasy Grounds chat komutları](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/996640083/Using%2Bthe%2BChat%2BWindow) |
+| Ad | Komut | Yetki | Ne yapar? |
+| --- | --- | --- | --- |
+| Undo Unsummon | `/undounsummon` | GM | Quick Summon’ın son kaldırma işlemindeki bütün yaratıkları HP, condition, initiative ve erişilebilir harita ve companion bağlantılarıyla geri getirir. Geri alma belleği açık GM oturumuna aittir. |
 
 ## Actions satırından büyüyü bitirme
 
 Başarılı çağırmanın ardından, konsantrasyon sürerken büyü satırında **End concentration** görünür. Büyünün kendi bitiş kuralları uygulanır. Find Familiar, Find Steed, Find Greater Steed ve Phantom Steed için **Dismiss summon** görünür. Familiar’ı geçici olarak cep boyutuna alma işlemini masada yönet.
 
-## Legacy alt sınıf özellikleri
+## D&D 5E 2014 alt sınıf özellikleri
 
-Aşağıdaki kitap bağlantıları Fantasy Grounds’un resmî ürün sayfalarını açar. Legacy koleksiyonuna [Fantasy Grounds Online Library](https://www.fantasygrounds.com/library/) üzerinden de ulaşabilirsin.
+Aşağıdaki kitap bağlantıları Fantasy Grounds’un resmî ürün sayfalarını açar. D&D 5E 2014 koleksiyonuna [Fantasy Grounds Online Library](https://www.fantasygrounds.com/library/) üzerinden de ulaşabilirsin.
 
 - **Wizard · Focused Conjuration (10).** Konsantrasyondaki büyünün Conjuration olduğu belirlenirse hasardan kaynaklanan otomatik konsantrasyon zarı atlanır. Eklenti kendi efektlerinde okulu saklar. Diğer büyüler için efekti karakterin Actions kaydıyla eşleştirir. Okulu belirlenemeyen veya karışık efektlerde normal zar atılır. 0 HP, incapacitated, isteyerek sonlandırma ve yeni konsantrasyon normal kurallara tabidir.
 - **Wizard · Durable Summons (14).** Conjuration büyüsüyle çağrılan her yaratık CT’ye 30 geçici HP ile eklenir.
@@ -72,15 +93,14 @@ Aşağıdaki kitap bağlantıları Fantasy Grounds’un resmî ürün sayfaları
 - **Creation Bard · Animating Performance (6).** Actions’ta **Animating Performance** kullanıldığında Dancing Item eklenir. HP, Bard seviyesinden hesaplanır. Slam, Bard’ın büyü saldırısı ve proficiency değerlerini kullanır. Bard’ın ardından oynar ve süre sayacı bir saattir. Yeni item eskisinin yerini alır. Kullanım hakkını ve tekrar kullanımda harcanan slotu karakter sayfasında takip et.
 - **Battle Smith Artificer · Steel Defender (3).** Actions’ta **Steel Defender** kullanıldığında Artificer seviyesi, Intelligence ve proficiency değerlerine göre hesaplanan NPC eklenir. Rend ve Repair için FG zarları vardır. Deflect Attack’ı tetikleyen saldırıda masada uygula. Artificer’ın ardından oynar. Yeni Defender eskisinin yerini alır. İnşa, canlandırma ve Repair’in günlük kullanımları masada takip edilir. Yüklü modüldeki geçerli token tercih edilir. Gerektiğinde paketteki orijinal 512 × 512 token kullanılır. [Steel Defender kuralları ve errata](https://www.dndbeyond.com/sources/dnd/sae/eberron-rising-from-the-last-war#SteelDefender)
 
-### Diğer Legacy sınıf aksiyonları
+### Diğer sınıf aksiyonları
 
 Özelliğin adıyla bir **Actions** satırı açıp Cast veya kullanım düğmesine bas. Seviyeler ilgili sınıfa aittir. Karakterin alt sınıfı veya özelliği sayfasında yer almalı. İlgili aktörleri önce CT’ye ekle.
 
 - **Shepherd Druid.** *Mighty Summoner* büyüyle çağrılan veya yaratılan beast/fey’e yazılı Hit Die başına +2 maksimum HP verir ve tanınan doğal saldırı hasarını büyülü işaretler. Hit Dice yazmıyorsa HP eklenmez. **Spirit Totem** işaretçisini haritaya koy. *Guardian Spirit*, uygun summon turunu toteme 30 ft. içinde bitirince iyileştirir. Diğer Bear/Hawk/Unicorn etkilerini masada uygula. **Faithful Summons**, 0 HP’de veya istemsiz incapacitated durumunda seçtiğin dört CR 2 veya altı beast’i bir saatliğine çağırır. Slot veya konsantrasyon kullanmaz. Long rest başına bir kez kullanılabilir ve erken sonlandırılabilir. [Xanathar’s Guide to Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5EXGTE)
 - **Wild Companion.** **Wild Shape** satırında bir hakkın varken **Wild Companion** kullan. Başarılı çağrıda bir Wild Shape hakkı harcanır. Çağrılan fey familiar, Druid seviyesinin yarısı kadar saat kalır. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
 - **Pact of the Chain.** **Find Familiar** veya **Pact of the Chain** kullan. Yüklü kaynaklardaki Imp, Pseudodragon, Quasit ve Sprite seçenekleri açılır. *Investment of the Chain Master* hız seçtirir, Warlock’un spell save DC’sini ve büyülü silah hasarını uygular. Komutları ve hasar direnci reaksiyonunu masada uygula. *Voice of the Chain Master* için **Find Familiar** satırındaki **Familiar** düğmesi haritayı açar ve token’i seçer. Görüş FG’nin token izinlerine bağlıdır. [Player’s Handbook (2014)](https://www.fantasygrounds.com/store/product.php?id=WOTC5EPHBDELUXE) · [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
-- **Undying Servitude, Minions of Chaos, Limited Wish.** İlki *Animate Dead*’i taban seviyesinde slotsuz kullanır. İkincisi *Conjure Elemental* için Pact Magic slotu harcar. Her ikisi long rest’te yenilenir. **Limited Wish**, desteklenen, bir aksiyonluk ve en fazla 6. seviye bir summon büyüsünü taban seviyesinde slotsuz kullanır. Başarılı kullanım 1d4 long rest bekleme süresini başlatır. [Player’s Handbook (2014)](https://www.fantasygrounds.com/store/product.php?id=WOTC5EPHBDELUXE) · [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
-- **Arcane Abeyance.** Boncuğu alacak PC’yi hedefle veya kendinde tutmak için hedefleri temizle. **Arcane Abeyance** kullanıp ardından desteklenen bir summon büyüsünü 4. seviye veya daha düşük slotla yap. Hazırlığı iptal etmek için özelliğe tekrar bas. Alıcı bir saat içinde **Release Arcane Abeyance** kullanır. İkinci slot harcanmaz. Kontrol ve konsantrasyon alıcıya geçer. Büyünün attack bonusu ve save DC’si Wizard’dan gelir. Boncuk kırılırsa ilgili efekti sil. [Explorer’s Guide to Wildemount](https://www.fantasygrounds.com/store/product.php?id=WOTC5EEGTW)
+- **Undying Servitude, Minions of Chaos.** İlki *Animate Dead*’i taban seviyesinde slotsuz kullanır. İkincisi *Conjure Elemental* için Pact Magic slotu harcar. Her ikisi long rest’te yenilenir. [Player’s Handbook (2014)](https://www.fantasygrounds.com/store/product.php?id=WOTC5EPHBDELUXE) · [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
 - **Eldritch Cannon.** Boyut ve Flamethrower, Force Ballista veya Protector seç. İlk kullanım ücretsiz, sonraki kullanımlar slot harcar. Seviye 15’ten itibaren iki cannon için ayrı ayrı oluşturma düğmesine basılabilir. **Fire** seçili hedeflere saldırı/save başlatır veya Protector ile yakındaki müttefiklere temp HP dağıtır. **DMG** hasar düğmesidir. Hareketi, elde taşımayı, koniyi, geri itmeyi, Detonation ve Fortified Position’ı masada yönet. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
 - **Manifest Echo.** Fighter’ın tokeniyle 1 HP ve 14 + proficiency bonus AC’li bir Echo oluşturur. **Swap**, aynı haritada konumları değiştirir. **Origin**, Fighter’ın sıradaki silah saldırısının menzilini Echo’dan ölçer. 18. seviyede ikinci Echo eklenebilir. Hareket ve aksiyon bedellerini masada takip et. [Explorer’s Guide to Wildemount](https://www.fantasygrounds.com/store/product.php?id=WOTC5EEGTW)
 - **Tentacle of the Deeps.** Long rest başına proficiency bonus kadar kullanılabilir. Bir dakika sürer. Haritaya koyduktan sonra menzildeki hedefi seçip Warlock’un Actions satırından **Attack** ve **DMG** kullan. İsabet hız düşüşü efektini ekler. Bonus action sırasında işaretçiyi elle taşı. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
@@ -94,7 +114,7 @@ Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olma
 - **Ranger's Companion** doğrudan PHB 2014 seçim listesini açar. Yüklü NPC modüllerinden Medium veya daha küçük ve en fazla CR ¼ olan beast’ler gelir. Ranger’ın proficiency bonus’u kayda eklenir. Maksimum HP, kaynak kaydın HP’si ile Ranger seviyesinin dört katından büyük olanıdır. İlk bağ ve yeni beast ile sekiz saatlik bağ masada yönetilir. [Player’s Handbook (2014)](https://www.fantasygrounds.com/store/product.php?id=WOTC5EPHBDELUXE)
 - **Primal Companion** doğrudan **Land / Sea / Sky** seçimini açar. Yüklüyse eşleşen NPC kaydı kullanılır. Üç temel stat bloğu modül olmadan da oluşabilir. HP, AC, saldırı ve save değerleri Ranger’a göre hesaplanır. Yeni çağrı long rest ile açılır. Ölen companion’ın slotla bir dakika içinde diriltilmesi masada çözülür. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
 - **Drake Companion**, her çağrıda **Acid / Cold / Fire / Lightning / Poison** seçtirir. Kaynak **Drake Companion Template** kaydıdır. Essence bağışıklığı, hasarı ve token rengini belirler. Ranger 7 ve 15’te boyut, uçuş ve Bite güncellenir. Ranger 7’de drake aktifken aynı hasar türüne karşı direnç alır. Long rest’ten sonraki ilk çağrı ücretsizdir. Sonrakiler seçilen slotu harcar. Binek kuralları, Infused Strikes reaksiyon zamanı ve ayrı nefes özelliği masada yönetilir. [Fizban’s Treasury of Dragons](https://www.fantasygrounds.com/store/product.php?id=WOTC5EFTOD)
-- **Summon Wildfire Spirit** veya **Wildfire Spirit**, yüklü **Wildfire Spirit** şablonundan bir saatlik summon oluşturur ve bir Wild Shape hakkı harcar. İlk harita yerleştirmesinde 10 ft. içinde Druid hariç dost, tarafsız ve düşman yaratıklar Dexterity save atar. Başarısız olanlar 2d6 fire hasarı alır. Token daha sonra taşındığında patlama tekrarlanmaz. İlk konumu ve Fiery Teleportation hareketini GM yönetir. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
+- **Summon Wildfire Spirit** veya **Wildfire Spirit**, yüklü şablondan bir saatlik summon oluşturur ve bir Wild Shape hakkı harcar. İlk yerleştirmede 10 ft. içindeki etkilenecek yaratıkları hedefle. NPC sayfasındaki veya CT aksiyonlarındaki **Summoning Burst** ile Druid’in spell save DC’sine karşı Dexterity save aç ve başarısız olanlara 2d6 fire damage uygula. İlk konumu ve Fiery Teleportation hareketini GM yönetir. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
 - **Homunculus Servant**, yüklü **Homunculus Servant** şablonunu kullanır. HP, Force Strike ve proficiency değerleri Artificer’a göre hesaplanır. **Channel Magic** NPC’nin reaksiyonlarında yer alır. Infusion malzemesi ve belirli bir dokunma büyüsünün aktarılması masada yönetilir. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/store/product.php?id=WOTC5ETCE)
 
 ## Süreler ve rest
@@ -105,28 +125,34 @@ Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olma
 - **Conjure Elemental** ve **Conjure Fey** için caster’ın short/long rest’i önce konsantrasyonu bozar: yaratık CT’de hostile olarak kalır, Summoned Creature sayacı kaldırılır ve bağlı companion kaydı silinir. Toplu rest’in önce summon’a uğraması sonucu değiştirmez.
 - Konsantrasyon bağlantısı caster’da kalır. Konsantrasyon kaybıyla hostile’a dönen yaratığın Summoned Creature efekti, **yaratık silinmeden** kaldırılır; kontrol DM’e geçer. Özel gecikmeli kaybolma durumları DM tarafından yönetilir.
 - Kalıcı yaratıklar, familiar ve steed süre sayacı almaz. Gate kapanınca getirilen yaratık kalır. Animate Dead/Create Undead kontrol süresi, yaratığın ömründen ayrıdır. Druid Grove koruyucularında olağan 24 saat kullanılır; kalıcı grove ayrı yönetilir.
-- `/reload`, mevcut summon sayfalarını kilitler ve Spiritual Weapon’ın eksik Incapacitated efektini tamamlar. Eski süre efekti bulunan summon’lara, kalan tur sayısı korunarak yeni sayaç eklenir.
+- Kampanya açılırken mevcut summon sayfaları kilitlenir ve Spiritual Weapon’ın eksik Incapacitated efekti tamamlanır. Eski süre efekti bulunan summon’lara, kalan tur sayısı korunarak yeni sayaç eklenir.
 
 [36 büyünün tam listesi ve kapsam](README.md#supported-spells). Kontrolü yenileme, konum, arazi, özel kontrol zarları ve Counterspell masada yönetilir. 2024 kural seti için ayrı otomasyon gerekir.
 
 ## Icons Preview
 
-![Quick Summon’un 36 büyü ikonu](docs/assets/spell-icons-preview.png)
+Chat ikonları 40 × 40 px, seçim penceresi ikonları 96 × 96 px.
 
-Chat ikonları 40 × 40 px, seçim penceresindekiler 96 × 96 px ve Spiritual Weapon harita token’ı 256 × 256 px’dir.
+### Spells
 
-### Sınıf özelliği ikonları
+| | | | | | |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="graphics/window_icons/animate_dead.png" alt="Animate Dead" width="64" /><br />Animate Dead | <img src="graphics/window_icons/animate_objects.png" alt="Animate Objects" width="64" /><br />Animate Objects | <img src="graphics/window_icons/conjure_animals.png" alt="Conjure Animals" width="64" /><br />Conjure Animals | <img src="graphics/window_icons/conjure_celestial.png" alt="Conjure Celestial" width="64" /><br />Conjure Celestial | <img src="graphics/window_icons/conjure_elemental.png" alt="Conjure Elemental" width="64" /><br />Conjure Elemental | <img src="graphics/window_icons/conjure_fey.png" alt="Conjure Fey" width="64" /><br />Conjure Fey |
+| <img src="graphics/window_icons/conjure_minor_elementals.png" alt="Conjure Minor Elementals" width="64" /><br />Conjure Minor Elementals | <img src="graphics/window_icons/conjure_woodland_beings.png" alt="Conjure Woodland Beings" width="64" /><br />Conjure Woodland Beings | <img src="graphics/window_icons/create_homunculus.png" alt="Create Homunculus" width="64" /><br />Create Homunculus | <img src="graphics/window_icons/create_magen.png" alt="Create Magen" width="64" /><br />Create Magen | <img src="graphics/window_icons/create_undead.png" alt="Create Undead" width="64" /><br />Create Undead | <img src="graphics/window_icons/danse_macabre.png" alt="Danse Macabre" width="64" /><br />Danse Macabre |
+| <img src="graphics/window_icons/druid_grove.png" alt="Druid Grove" width="64" /><br />Druid Grove | <img src="graphics/window_icons/find_familiar.png" alt="Find Familiar" width="64" /><br />Find Familiar | <img src="graphics/window_icons/find_greater_steed.png" alt="Find Greater Steed" width="64" /><br />Find Greater Steed | <img src="graphics/window_icons/find_steed.png" alt="Find Steed" width="64" /><br />Find Steed | <img src="graphics/window_icons/flock_of_familiars.png" alt="Flock of Familiars" width="64" /><br />Flock of Familiars | <img src="graphics/window_icons/gate.png" alt="Gate" width="64" /><br />Gate |
+| <img src="graphics/window_icons/infernal_calling.png" alt="Infernal Calling" width="64" /><br />Infernal Calling | <img src="graphics/window_icons/phantom_steed.png" alt="Phantom Steed" width="64" /><br />Phantom Steed | <img src="graphics/window_icons/planar_ally.png" alt="Planar Ally" width="64" /><br />Planar Ally | <img src="graphics/window_icons/spirit_of_death.png" alt="Spirit of Death" width="64" /><br />Spirit of Death | <img src="graphics/window_icons/spiritual_weapon.png" alt="Spiritual Weapon" width="64" /><br />Spiritual Weapon | <img src="graphics/window_icons/summon_aberration.png" alt="Summon Aberration" width="64" /><br />Summon Aberration |
+| <img src="graphics/window_icons/summon_beast.png" alt="Summon Beast" width="64" /><br />Summon Beast | <img src="graphics/window_icons/summon_celestial.png" alt="Summon Celestial" width="64" /><br />Summon Celestial | <img src="graphics/window_icons/summon_construct.png" alt="Summon Construct" width="64" /><br />Summon Construct | <img src="graphics/window_icons/summon_draconic_spirit.png" alt="Summon Draconic Spirit" width="64" /><br />Summon Draconic Spirit | <img src="graphics/window_icons/summon_elemental.png" alt="Summon Elemental" width="64" /><br />Summon Elemental | <img src="graphics/window_icons/summon_fey.png" alt="Summon Fey" width="64" /><br />Summon Fey |
+| <img src="graphics/window_icons/summon_fiend.png" alt="Summon Fiend" width="64" /><br />Summon Fiend | <img src="graphics/window_icons/summon_greater_demon.png" alt="Summon Greater Demon" width="64" /><br />Summon Greater Demon | <img src="graphics/window_icons/summon_lesser_demons.png" alt="Summon Lesser Demons" width="64" /><br />Summon Lesser Demons | <img src="graphics/window_icons/summon_shadowspawn.png" alt="Summon Shadowspawn" width="64" /><br />Summon Shadowspawn | <img src="graphics/window_icons/summon_undead.png" alt="Summon Undead" width="64" /><br />Summon Undead | <img src="graphics/window_icons/tiny_servant.png" alt="Tiny Servant" width="64" /><br />Tiny Servant |
 
-Bu 19 sınıf aksiyonu, chat ve seçim penceresinde büyü ikonlarıyla aynı ölçülerde gösterilir.
+### Class Features
 
-|   |   |   |   |   |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="graphics/window_icons/animating_performance.png" alt="Animating Performance" width="64" /><br />Animating Performance | <img src="graphics/window_icons/steel_defender.png" alt="Steel Defender" width="64" /><br />Steel Defender | <img src="graphics/window_icons/ranger_s_companion.png" alt="Ranger’s Companion" width="64" /><br />Ranger’s Companion | <img src="graphics/window_icons/primal_companion.png" alt="Primal Companion" width="64" /><br />Primal Companion | <img src="graphics/window_icons/drake_companion.png" alt="Drake Companion" width="64" /><br />Drake Companion |
-| <img src="graphics/window_icons/summon_wildfire_spirit.png" alt="Summon Wildfire Spirit" width="64" /><br />Summon Wildfire Spirit | <img src="graphics/window_icons/homunculus_servant.png" alt="Homunculus Servant" width="64" /><br />Homunculus Servant | <img src="graphics/window_icons/eldritch_cannon.png" alt="Eldritch Cannon" width="64" /><br />Eldritch Cannon | <img src="graphics/window_icons/manifest_echo.png" alt="Manifest Echo" width="64" /><br />Manifest Echo | <img src="graphics/window_icons/tentacle_of_the_deeps.png" alt="Tentacle of the Deeps" width="64" /><br />Tentacle of the Deeps |
-| <img src="graphics/window_icons/spirit_totem.png" alt="Spirit Totem" width="64" /><br />Spirit Totem | <img src="graphics/window_icons/pact_of_the_chain.png" alt="Pact of the Chain" width="64" /><br />Pact of the Chain | <img src="graphics/window_icons/wild_companion.png" alt="Wild Companion" width="64" /><br />Wild Companion | <img src="graphics/window_icons/faithful_summons.png" alt="Faithful Summons" width="64" /><br />Faithful Summons | <img src="graphics/window_icons/undying_servitude.png" alt="Undying Servitude" width="64" /><br />Undying Servitude |
-| <img src="graphics/window_icons/minions_of_chaos.png" alt="Minions of Chaos" width="64" /><br />Minions of Chaos | <img src="graphics/window_icons/limited_wish.png" alt="Limited Wish" width="64" /><br />Limited Wish | <img src="graphics/window_icons/arcane_abeyance.png" alt="Arcane Abeyance" width="64" /><br />Arcane Abeyance | <img src="graphics/window_icons/release_arcane_abeyance.png" alt="Release Arcane Abeyance" width="64" /><br />Release Arcane Abeyance |  |
+| | | | | | |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="graphics/window_icons/animating_performance.png" alt="Animating Performance" width="64" /><br />Animating Performance | <img src="graphics/window_icons/steel_defender.png" alt="Steel Defender" width="64" /><br />Steel Defender | <img src="graphics/window_icons/ranger_s_companion.png" alt="Ranger’s Companion" width="64" /><br />Ranger’s Companion | <img src="graphics/window_icons/primal_companion.png" alt="Primal Companion" width="64" /><br />Primal Companion | <img src="graphics/window_icons/drake_companion.png" alt="Drake Companion" width="64" /><br />Drake Companion | <img src="graphics/window_icons/summon_wildfire_spirit.png" alt="Summon Wildfire Spirit" width="64" /><br />Summon Wildfire Spirit |
+| <img src="graphics/window_icons/homunculus_servant.png" alt="Homunculus Servant" width="64" /><br />Homunculus Servant | <img src="graphics/window_icons/eldritch_cannon.png" alt="Eldritch Cannon" width="64" /><br />Eldritch Cannon | <img src="graphics/window_icons/manifest_echo.png" alt="Manifest Echo" width="64" /><br />Manifest Echo | <img src="graphics/window_icons/tentacle_of_the_deeps.png" alt="Tentacle of the Deeps" width="64" /><br />Tentacle of the Deeps | <img src="graphics/window_icons/spirit_totem.png" alt="Spirit Totem" width="64" /><br />Spirit Totem | <img src="graphics/window_icons/pact_of_the_chain.png" alt="Pact of the Chain" width="64" /><br />Pact of the Chain |
+| <img src="graphics/window_icons/wild_companion.png" alt="Wild Companion" width="64" /><br />Wild Companion | <img src="graphics/window_icons/faithful_summons.png" alt="Faithful Summons" width="64" /><br />Faithful Summons | <img src="graphics/window_icons/undying_servitude.png" alt="Undying Servitude" width="64" /><br />Undying Servitude | <img src="graphics/window_icons/minions_of_chaos.png" alt="Minions of Chaos" width="64" /><br />Minions of Chaos |  |  |
 
-### Pakette gelen NPC token ve portreleri
+### NPCs
 
 Bu görseller Quick Summon ile gelir. Eşleşen bir modül görseli varsa özelliğe göre o görsel kullanılabilir.
 

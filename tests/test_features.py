@@ -94,12 +94,6 @@ assert(rules.match("Conjure Animals").concentration==60)
 assert(rules.actionProfile("Minions of Chaos").resource=="minions")
 assert(rules.variant(rules.match("Find Familiar"),"wild").forms[1]=="Fey")
 assert(#rules.match("Find Familiar").forms==3)
-local spells={}
-for _,name in ipairs(rules.limitedWishSpells()) do
-  assert(rules.match(name).level<=6)
-  spells[name]=true
-end
-assert(spells["Summon Beast"] and not spells["Conjure Elemental"] and not spells["Find Familiar"])
 char.classes={{name="Druid",level=14,specialization="Circle of the Shepherd"}}
 local beast={type="Beast",hp=11,hd="2d8+2",actions={
   {name="Bite",desc="Melee Weapon Attack: +4 to hit. Hit: 7 (2d4 + 2) piercing damage."},
@@ -128,9 +122,9 @@ char.classes={{name="Warlock",level=10,specialization="The Fathomless"}}
 local tentacleCast={character=char, profile=rules.match("Tentacle of the Deeps")}
 assert(legacy.spendFree(tentacleCast) and legacy.spendFree(tentacleCast) and legacy.spendFree(tentacleCast))
 assert(not legacy.spendFree(tentacleCast))
-local wish={character=char,resource="wish"}
-assert(legacy.spendFree(wish) and not legacy.spendFree(wish))
-assert(char["qs_feature_uses.wish"]>=1 and char["qs_feature_uses.wish"]<=4)
+assert(not rules.actionProfile("Limited Wish",0))
+assert(not rules.actionProfile("Arcane Abeyance",0))
+assert(not rules.actionProfile("Release Arcane Abeyance",0))
 local companions=QuickSummonCompanions
 assert(rules.match("Ranger's Companion").feature=="rangerbeast")
 assert(rules.match("Primal Companion").feature=="primal")
@@ -167,20 +161,15 @@ companions.build(panther,{character=char,profile=rules.match("Ranger's Companion
 assert(panther.hp==60 and panther.ac==15 and panther.skills=="Perception +7, Stealth +9")
 assert(panther.senses=="passive Perception 17" and panther.actions[1].desc:find("8 (1d6 + 5) piercing magic damage",1,true))
 char.classes={{name="Druid",level=6}}
-local spirit={}
+local appearance={name="Appearance",desc="On appearance, take 2d6 fire damage."}
+local spirit={traits={appearance,{name="Other Trait"}}}
+DB.deleteNode=function(node) assert(node==appearance); table.remove(spirit.traits,1) end
 companions.build(spirit,{character=char,profile=rules.match("Summon Wildfire Spirit")},{})
-assert(spirit.hp==35 and spirit.qs_wildfire_dc==14 and spirit.actions[1].name=="Flame Seed")
-local marker={token=1,tokenrefnode="map"}
-local druid={token=2,tokenrefnode="map"}
-local ally={token=3,tokenrefnode="map"}
-local enemy={token=4,tokenrefnode="map"}
-local remote={token=5,tokenrefnode="map"}
-local otherMap={token=7,tokenrefnode="other"}
-local object={token=6,tokenrefnode="map",qs_map_entity="echo"}
-CombatManager={getTokenFromCT=function(node) return node.token end}
-Token={getDistanceBetween=function(a,b) if b==5 then return 15 end return 5 end}
-local burst=companions.wildfireTargets(marker,druid,{marker,druid,ally,enemy,remote,object,otherMap})
-assert(#burst==2 and burst[1]==ally and burst[2]==enemy)
+assert(spirit.hp==35 and spirit.actions[1].name=="Flame Seed")
+assert(#spirit.traits==1 and spirit.traits[1].name=="Other Trait")
+assert(spirit.actions[2].name=="Summoning Burst")
+assert(spirit.actions[2].desc:find("DC 14 Dexterity saving throw",1,true))
+assert(spirit.actions[2].desc:find("7 (2d6) fire damage",1,true))
 char.classes={{name="Artificer",level=6}}
 local homunculus={}
 companions.build(homunculus,{character=char,profile=rules.match("Homunculus Servant")},{})

@@ -6,8 +6,6 @@ local primalForms={
   Sky={size="Small",speed="10 ft., fly 60 ft.",ac=13,hp=4,growth=4,hd=6,
     abilities={6,16,13,8,14,8},attack="Shred",die=4,bonus=3,damage="slashing"},
 }
-local burstName="Wildfire Summoning Burst"
-local pendingBursts={}
 local cleanupKeys={drakecompanion=true,wildfirespirit=true,homunculusservant=true}
 
 local function normalized(name)
@@ -168,10 +166,22 @@ local function buildDrake(node,form,level,pb)
   DB.setValue(node,"picture","token","tokens/QuickSummon/Drake_"..form..".png")
 end
 
+local function addSummoningBurst(node,dc)
+  for _,trait in ipairs(DB.getChildList(node,"traits")) do
+    local desc=DB.getValue(trait,"desc",""):lower()
+    if normalized(DB.getValue(trait,"name",""))=="appearance" and desc:find("2d6 fire damage",1,true) then
+      DB.deleteNode(trait)
+    end
+  end
+  action(node,"actions","Summoning Burst",string.format(
+    "When the spirit appears, each creature within 10 feet of it other than the summoning druid must succeed on a DC %d Dexterity saving throw or take 7 (2d6) fire damage.",dc))
+end
+
 local function buildWildfire(node,level,pb,atk,dc)
   value(node,"hp",5+5*level)
   value(node,"summon",0)
   action(node,"actions","Flame Seed",attack("Ranged",atk,"range 60 ft.",6,pb,"fire"))
+  addSummoningBurst(node,dc)
   action(node,"actions","Fiery Teleportation",string.format(
     "The spirit and willing creatures within 5 feet of it teleport up to 15 feet to unoccupied spaces the druid can see. Each creature within 5 feet of the departure point must succeed on a DC %d Dexterity saving throw or take %d (1d6 + %d) fire damage.",dc,3+pb,pb))
   DB.setValue(node,"token","token","tokens/QuickSummon/Wildfire_Spirit.png")
@@ -204,20 +214,9 @@ function build(node,cast,row)
     buildDrake(node,row.form,level,pb)
   elseif profile.feature=="wildfire" then
     buildWildfire(node,level,pb,atk,dc)
-    value(node,"qs_wildfire_dc",dc)
   elseif profile.feature=="homunculus" then
     buildHomunculus(node,level,pb,atk,ability)
   end
-end
-
-function ready(node,record)
-  local dc=DB.getValue(record,"qs_wildfire_dc",0)
-  if dc==0 then return end
-  value(node,"qs_wildfire_dc",dc)
-  value(node,"qs_wildfire_pending",1)
-  local label=burstName.."; AURA: 10 all,!self,red"
-  local aura=EffectManager.addEffectByTable(node,{sName=label,nDuration=0,bSkipAnnounce=true})
-  if aura then value(node,"qs_wildfire_aura",DB.getPath(aura)) end
 end
 
 function addOwnerEffect(node,cast,row,source)
@@ -235,58 +234,18 @@ function clearOwnerEffect(node)
   if effect then DB.deleteNode(effect) end
 end
 
-function wildfireTargets(node,owner,entries)
-  local token=CombatManager.getTokenFromCT(node)
-  local targets={}
-  if not token then return targets end
-  local map=DB.getValue(node,"tokenrefnode","")
-  for _,other in pairs(entries) do
-    if other~=node and other~=owner and DB.getValue(other,"tokenrefnode","")==map
-        and DB.getValue(other,"qs_map_entity","")=="" then
-      local otherToken=CombatManager.getTokenFromCT(other)
-      local d=otherToken and Token.getDistanceBetween(token,otherToken)
-      if d and d<=10 then targets[#targets+1]=other end
-    end
-  end
-  return targets
-end
-
-local function fireBurst(node)
-  if DB.getValue(node,"qs_wildfire_pending",0)~=1 or not CombatManager.getTokenFromCT(node) then return end
-  local character=DB.findNode(DB.getValue(node,"qs_owner",""))
-  local caster=character and ActorManager.getCTNode(ActorManager.resolveActor(character))
-  if not caster then return end
-  value(node,"qs_wildfire_pending",0)
+function migrateWildfire(node)
+  local dc=DB.getValue(node,"qs_wildfire_dc",0)
+  if dc==0 or DB.getValue(node,"qs_unique","")~="wildfirespirit" then return end
   local aura=DB.findNode(DB.getValue(node,"qs_wildfire_aura",""))
-  if aura then DB.deleteNode(aura) end
-  local targets=wildfireTargets(node,caster,CombatManager.getCombatantNodes())
-  if #targets==0 then return end
-  local id=DB.getValue(node,"qs_cast","")
-  local source=ActorManager.resolveActor(caster)
-  local burst={remaining=#targets,targets={},damage=math.random(6)+math.random(6),source=DB.getPath(caster)}
-  pendingBursts[id]=burst
-  local groups={}
-  for _,target in ipairs(targets) do
-    burst.targets[DB.getPath(target)]=true
-    groups[#groups+1]={ActorManager.resolveActor(target)}
+  if aura and DB.getChild(aura,"...")==node then DB.deleteNode(aura) end
+  local record=DB.findNode(DB.getValue(node,"qs_record",""))
+  if record then
+    addSummoningBurst(record,dc)
+    DB.deleteChild(record,"qs_wildfire_dc")
   end
-  local roll=ActionPowerSave.getRoll(source,{label=burstName,save="dexterity",savemod=DB.getValue(node,"qs_wildfire_dc",10),magic=true})
-  roll.sDesc=roll.sDesc.." [QS WILDFIRE:"..id.."]"
-  ActionsManager.actionDirect(source,"powersave",{roll},groups)
-end
-
-local function onBurstSave(target,source,roll)
-  local id=(roll.sSaveDesc or ""):match("%[QS WILDFIRE:([^]]+)%]")
-  local burst=id and pendingBursts[id]
-  if not burst or not source or not target or ActorManager.getCTNodeName(source)~=burst.source then return end
-  local targetPath=ActorManager.getCTNodeName(target)
-  if not burst.targets[targetPath] then return end
-  burst.targets[targetPath]=nil
-  burst.remaining=burst.remaining-1
-  if burst.remaining==0 then pendingBursts[id]=nil end
-  if roll.sResult~="failure" then return end
-  local damage=ActionDamageD20.getRoll(source,{label=burstName,modifier=burst.damage,dmgtype="fire"})
-  ActionsManager.actionDirect(source,"damage",{damage},{{target}})
+  addSummoningBurst(node,dc)
+  for _,field in ipairs({"qs_wildfire_aura","qs_wildfire_pending","qs_wildfire_dc"}) do DB.deleteChild(node,field) end
 end
 
 local function cleanupDefeated(_,target)
@@ -313,10 +272,5 @@ end
 
 function onInit()
   if not Session.IsHost then return end
-  DB.addHandler("combattracker.list.*.tokenrefid","onUpdate",function(field)
-    local node=DB.getChild(field,"..")
-    if node then fireBurst(node) end
-  end)
-  GameManager.addEventFunction("onSavePostResolve",onBurstSave)
   GameManager.addEventFunction("onDamagePostResolve",cleanupDefeated)
 end

@@ -121,14 +121,7 @@ local function restClassFeatures(actor,kind)
   restSeen[ownerPath]=true
   local character=DB.findNode(ownerPath)
   QuickSummonLegacy.rest(character,kind)
-  local beads=DB.findNode("quicksummon_beads")
-  if not beads then return end
-  for _,bead in ipairs(DB.getChildList(beads)) do
-    if DB.getValue(bead,"holder","")==ownerPath then
-      local effect=DB.findNode(DB.getValue(bead,"effect",""))
-      if effect then advanceTimer(effect,actor,kind) end
-    end
-  end
+
 end
 
 function restCaster(character,kind)

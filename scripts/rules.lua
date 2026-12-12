@@ -100,7 +100,7 @@ local function registerProfiles()
     feature="wildfire", class="druid", minimum=2,
     mode="classcompanion", chooser="caster", creature="Elemental", initiative="after",
     unique="wildfirespirit", companion="Wildfire Spirit", minutes=60,
-    note="The 10-foot summoning burst resolves once, when the GM places the spirit.",
+    note="Use Summoning Burst once after placing the spirit.",
   })
   register("Homunculus Servant", 0, {
     feature="homunculus", class="artificer", minimum=2,
@@ -238,9 +238,6 @@ local actionProfiles = {
   ["faithful summons"]={"Conjure Animals","faithful","druid",14},
   ["undying servitude"]={"Animate Dead","undying","warlock",5},
   ["minions of chaos"]={"Conjure Elemental","minions","warlock",9},
-  ["limited wish"]={"Limited Wish","wish","warlock",14},
-  ["arcane abeyance"]={"Arcane Abeyance","store","wizard",10},
-  ["release arcane abeyance"]={"Release Arcane Abeyance","release"},
 }
 
 function actionProfile(name,level)
@@ -264,14 +261,6 @@ function variant(base,resource)
     result.concentration,result.minutes,result.dismiss=nil,60,true
   end
   return result
-end
-
--- Legacy one-action casts. Long cast times and the Druid Grove use are excluded.
-function limitedWishSpells()
-  return {"Animate Objects","Conjure Animals","Conjure Woodland Beings",
-    "Danse Macabre","Spirit of Death","Summon Aberration","Summon Beast",
-    "Summon Celestial","Summon Construct","Summon Draconic Spirit","Summon Elemental","Summon Fey",
-    "Summon Fiend","Summon Greater Demon","Summon Lesser Demons","Summon Shadowspawn","Summon Undead"}
 end
 
 function crValue(value)

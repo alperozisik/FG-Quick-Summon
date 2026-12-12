@@ -54,6 +54,29 @@
         <bounds>634,48,55,24</bounds>
         <script>function onButtonPress() window.pickSlot(0); end</script>
       </button_text_toggle>
+      <buttoncontrol name="skipSlot">
+        <anchored width="18" height="18">
+          <right offset="-318" />
+          <top offset="76" />
+        </anchored>
+        <invisible />
+        <state icon="button_checkoff" />
+        <state icon="button_checkon" />
+        <script>function onButtonPress() window.toggleSkipSlot(getValue()); end</script>
+      </buttoncontrol>
+      <label name="skipSlotLabel">
+        <anchored width="180" height="24">
+          <right offset="-136" />
+          <top offset="73" />
+        </anchored>
+        <color>FFF0E1CB</color>
+        <static>Do not expend a spell slot</static>
+        <invisible />
+        <script>
+          function onClickDown() return true end
+          function onClickRelease() window.toggleSkipSlot(1-window.skipSlot.getValue()); return true end
+        </script>
+      </label>
       <genericcontrol name="spellicon">
         <anchored width="96" height="96">
           <right offset="-30" />
@@ -63,7 +86,7 @@
       </genericcontrol>
       <stringcontrol name="upcastnotice">
         <color>FFF0E1CB</color>
-        <bounds>28,75,-134,21</bounds>
+        <bounds>28,75,-310,21</bounds>
         <font>sheettext</font>
         <readonly />
       </stringcontrol>

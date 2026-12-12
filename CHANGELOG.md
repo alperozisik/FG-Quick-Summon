@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.28] - 2026-12-12
+
+- Added a casting override to choose the spell level, including upcasts, without expending a spell slot.
+- Changed Wildfire Spirit’s first-placement damage to a targeted Summoning Burst NPC action.
+- Removed the Limited Wish and Arcane Abeyance flows.
+- Reworked both READMEs with a visual overview, a player-to-GM example, the unsummon confirmation, and individual artwork galleries. Removed unused source artwork and the combined icon preview.
+
 ## [0.1.27] - 2026-12-12
 
 - Added separate Legacy Beast Master actions for the PHB Ranger's Companion and Tasha's Primal Companion.

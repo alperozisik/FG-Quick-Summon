@@ -26,7 +26,7 @@ function classLevel(character, class, feature)
     local expected=({["focused conjuration"]="conjuration",["durable summons"]="conjuration",
       ["undead thralls"]="necromancy",["animating performance"]="creation",["steel defender"]="battle smith",
       ["spirit totem"]="shepherd",["mighty summoner"]="shepherd",["guardian spirit"]="shepherd",
-      ["faithful summons"]="shepherd",["limited wish"]="genie",["arcane abeyance"]="chronurgy",
+      ["faithful summons"]="shepherd",
       ["eldritch cannon"]="artillerist",["manifest echo"]="echo knight",
       ["tentacle of the deeps"]="fathomless"})[feature]
     if QuickSummonRules.normalize(DB.getValue(record,"name","")):gsub(" legacy$","")==class

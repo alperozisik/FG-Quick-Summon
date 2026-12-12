@@ -37,6 +37,10 @@ function isManagedSpell(node)
   return profile(node)~=nil
 end
 
+local function canSkipSlot(cast)
+  return not cast.noSlot and not cast.resource and not cast.profile.feature
+end
+
 local function slotData(cast)
   local p = cast.profile
   local character = cast.character
@@ -46,7 +50,7 @@ local function slotData(cast)
   end
   local base=cast.baseSlot or p.level
   local highest, first, available = base, nil, {}
-  for level=base,cast.holder and 4 or 9 do
+  for level=base,9 do
     local remaining, maximum = 0, 0
     for _,kind in ipairs(cast.resource=="minions" and {"pactmagicslots"} or {"spellslots","pactmagicslots"}) do
       local path = "powermeta."..kind..level
@@ -54,12 +58,14 @@ local function slotData(cast)
       maximum = maximum+cap
       remaining = remaining+math.max(0,cap-DB.getValue(character,path..".used",0))
     end
-    if maximum > 0 then highest = level end
-    available[level] = remaining
-    if remaining > 0 and not first then first=level end
+    if maximum>0 or cast.skipSlot then highest=level end
+    available[level]=cast.skipSlot and 1 or remaining
+    if available[level]>0 and not first then first=level end
   end
   cast.available, cast.highest = available, highest
-  cast.slot = cast.slot or first or base
+  if not cast.slot or (cast.slot~=0 and not cast.available[cast.slot]) then
+    cast.slot=first or base
+  end
 end
 
 local function actorRecord(cast)
@@ -261,8 +267,11 @@ local function publish(cast, stage, role, rows, message)
   DB.setValue(node,"showTemplates","number",cast.showTemplates and 1 or 0)
   DB.setValue(node,"slot","number",cast.slot)
   local baseSlot=cast.baseSlot or cast.profile.level
-  local showSlots=not cast.noSlot and role=="caster" and (QuickSummonRules.canScale(cast.profile)
-    or cast.slot~=baseSlot or (cast.available[baseSlot] or 0)==0 or cast.ritual or cast.baseSlot or cast.holder)
+  local skipSlotToggle=role=="caster" and canSkipSlot(cast)
+  local showSlots=not cast.noSlot and role=="caster" and (skipSlotToggle or QuickSummonRules.canScale(cast.profile)
+    or cast.slot~=baseSlot or (cast.available[baseSlot] or 0)==0 or cast.ritual or cast.baseSlot)
+  DB.setValue(node,"skipSlotToggle","number",skipSlotToggle and 1 or 0)
+  DB.setValue(node,"skipSlot","number",cast.skipSlot and 1 or 0)
   DB.setValue(node,"showSlots","number",showSlots and 1 or 0)
   DB.setValue(node,"ritual","number",(role=="caster" and cast.ritual) and 1 or 0)
   DB.setValue(node,"baseSlot","number",baseSlot)
@@ -326,12 +335,11 @@ local function casterStats(cast)
   local ability = mod(group.sStat)
   local atk = mod(group.sAtkStat or group.sStat)+(group.nAtkProf or 1)*pb+(group.nAtkMod or 0)
   local dc = 8+mod(group.sSaveDCStat or group.sStat)+(group.nSaveDCProf or 1)*pb+(group.nSaveDCMod or 0)
-  local spellStat=({wish="charisma",minions="charisma",undying="charisma",faithful="wisdom",wild="wisdom",chain="charisma"})[cast.resource or ""]
+  local spellStat=({minions="charisma",undying="charisma",faithful="wisdom",wild="wisdom",chain="charisma"})[cast.resource or ""]
   if spellStat then
     ability=mod(spellStat)
     atk,dc=ability+pb,8+ability+pb
   end
-  if cast.stats then atk,dc=cast.stats[1],cast.stats[2] end
   return atk,dc,ability,pb
 end
 
@@ -677,53 +685,17 @@ end
 local function spend(cast)
   if cast.resource=="wild" or cast.profile.feature=="wildfire" then return QuickSummonLegacy.spendWild(cast.character) end
   if cast.resource=="chain" then return true end
-  if cast.resource=="release" then
-    local bead=DB.findNode(cast.bead)
-    return bead and DB.findNode(DB.getValue(bead,"effect",""))~=nil
-  end
   if cast.resource=="minions" then
     if not QuickSummonLegacy.freeAvailable(cast) or not QuickSummonLegacy.spendPact(cast.character,cast.slot) then return false end
     return QuickSummonLegacy.spendFree(cast)
   end
   if cast.noSlot and (cast.resource or cast.profile.feature) then return QuickSummonLegacy.spendFree(cast) end
-  return cast.slot==0 or PowerManager5E.consumeSpellSlot(actorRecord(cast),cast.slot)
-end
-
-local function storeBead(cast,source)
-  local holder=DB.findNode(cast.holder)
-  local wizard=cast.character
-  local nodeCT=holder and ActorManager.getCTNode(ActorManager.resolveActor(holder))
-  if not source or not nodeCT or cast.slot<1 or cast.slot>4 or not QuickSummonLegacy.freeAvailable({character=wizard,resource="store"}) then
-    say("Arcane Abeyance needs an available use and a recipient on the Combat Tracker.",cast)
-    return false
-  end
-  local effect=EffectManager.addEffectByTable(nodeCT,{
-    sName="Arcane Abeyance: "..cast.profile.name,nDuration=600,nInit=cast.durationInit or 0,bSkipAnnounce=true,
-  })
-  if not effect then return false end
-  if not spend(cast) then DB.deleteNode(effect); return false end
-  local bead=DB.createChild(DB.createNode("quicksummon_beads"))
-  DB.setValue(bead,"holder","string",cast.holder)
-  DB.setValue(bead,"effect","string",DB.getPath(effect))
-  DB.setValue(bead,"spell","string",cast.profile.name)
-  DB.setValue(bead,"slot","number",cast.slot)
-  local atk,dc=casterStats(cast)
-  DB.setValue(bead,"attack","number",atk)
-  DB.setValue(bead,"dc","number",dc)
-  QuickSummonLegacy.spendFree({character=wizard,resource="store"})
-  DB.deleteChild(wizard,"qs_abeyance_holder")
-  say(cast.profile.name.." stored for "..DB.getValue(holder,"name","the recipient")..". Use Release Arcane Abeyance.",cast)
-  return true
+  return cast.skipSlot or cast.slot==0 or PowerManager5E.consumeSpellSlot(actorRecord(cast),cast.slot)
 end
 
 local function resolve(cast, selected)
   local p=cast.profile
   local source=casterCT(cast)
-  if cast.holder then
-    if not storeBead(cast,source) then say("The spell could not be stored.",cast) end
-    finish(cast)
-    return
-  end
   if (p.concentration or p.initiative=="share" or p.mapEntity or p.mode=="classcompanion") and not source then
     say("Put the caster on the Combat Tracker before casting "..p.name..".",cast)
     finish(cast)
@@ -783,12 +755,6 @@ local function resolve(cast, selected)
     rollback("The selected resource is no longer available.")
     return
   end
-  if cast.resource=="release" then
-    local bead=DB.findNode(cast.bead)
-    local marker=DB.findNode(DB.getValue(bead,"effect",""))
-    if marker then DB.deleteNode(marker) end
-    if DB.findNode(cast.bead) then DB.deleteNode(bead) end
-  end
   local effect
   if p.concentration then
     QuickSummonUnsummon.withReason("Started another concentration spell",
@@ -823,9 +789,6 @@ local function resolve(cast, selected)
   end
   for i,node in ipairs(added) do
     if p.feature=="drake" then QuickSummonCompanions.addOwnerEffect(node,cast,selected[i],source) end
-    if p.feature=="wildfire" then
-      QuickSummonCompanions.ready(node,DB.findNode(DB.getValue(node,"qs_record","")))
-    end
   end
   if p.mapEntity or p.unique=="familiar" then
     DB.setValue(cast.power,"qs_controls","number",DB.getValue(cast.power,"qs_controls",0)+1)
@@ -840,7 +803,8 @@ local function resolve(cast, selected)
     return
   end
   if not cast.resource then PowerManager5E.setSpellUpcast(cast.power,cast.slot==0 and -1 or cast.slot-p.level) end
-  local slotMessage=cast.noSlot and "Used the class feature."
+  local slotMessage=cast.skipSlot and string.format("Cast at level %d. No spell slot spent.",cast.slot)
+    or cast.noSlot and "Used the class feature."
     or cast.slot==0 and "Cast as a ritual. No spell slot spent."
     or string.format("Level %d spell slot automatically expended.",cast.slot)
   say(string.format("%s: %d added to the Combat Tracker. %s The GM can place the tokens.",
@@ -851,10 +815,6 @@ end
 local function pickStage(cast,force)
   local p=cast.profile
   local effective=cast.slot>0 and cast.slot or p.level
-  if cast.holder then
-    resolve(cast,{})
-    return
-  end
   cast.quantity,cast.cap,cast.budget=QuickSummonRules.options(p,effective,cast.option,cast.die,
     #uniqueRecords(cast,"familiar")>0)
   if p.mode=="undead" then cast.quantity=effective-3 end
@@ -876,7 +836,8 @@ local function pickStage(cast,force)
     return
   end
   local variable=allowsPartialSelection(p)
-  if #rows==1 and #candidates==1 and not variable and not force and (cast.available[cast.slot] or 0)>0 then
+  if #rows==1 and #candidates==1 and not variable and not force and (cast.available[cast.slot] or 0)>0
+      and (p.chooser=="gm" or not canSkipSlot(cast)) then
     local selection={}
     for _=1,cast.quantity do selection[#selection+1]=rows[1] end
     resolve(cast,selection)
@@ -906,9 +867,7 @@ local function setupStage(cast,force)
     return
   end
   local effective=cast.slot>0 and cast.slot or p.level
-  if cast.holder then
-    -- Selections are made when the bead is released.
-  elseif p.groups then
+  if p.groups then
     for index=1,#p.groups do
       local count, cap=QuickSummonRules.options(p,effective,index)
       rows[index]={name=count.." creatures",creature=p.creature,crLabel="≤ "..QuickSummonRules.crText(cap)}
@@ -918,10 +877,10 @@ local function setupStage(cast,force)
   end
   local slots=0
   for _,count in pairs(cast.available) do if count>0 then slots=slots+1 end end
-  local needsSlotChoice=slots>1 and (QuickSummonRules.canScale(p) or (cast.available[p.level] or 0)==0 or cast.holder)
+  local needsSlotChoice=slots>1 and (QuickSummonRules.canScale(p) or (cast.available[p.level] or 0)==0)
   local _,noUpcastBenefit=QuickSummonRules.upcastNotice(p,cast.slot)
   local slotSetup=slots==0 or needsSlotChoice or cast.ritual or noUpcastBenefit
-  if #rows>1 or force or (p.chooser=="gm" and slotSetup) or (cast.holder and slotSetup) then
+  if #rows>1 or force or (p.chooser=="gm" and (slotSetup or canSkipSlot(cast))) then
     local message=#rows>1 and "Select a casting option." or ""
     if slots==0 and not cast.ritual then message="No usable spell slot is available." end
     publish(cast,"setup","caster",rows,message)
@@ -955,49 +914,7 @@ local function begin(character,node,host)
   end
   cast.die=p.randomGroups and math.random(6)
   casts[path]=cast
-  if cast.resource=="store" then
-    if DB.getValue(character,"qs_abeyance_holder","")~="" then
-      DB.deleteChild(character,"qs_abeyance_holder")
-      say("Arcane Abeyance request cleared.",cast)
-      finish(cast); return
-    end
-    local actor=actorRecord(cast)
-    local targets=TargetingManager.getFullTargets(actor)
-    local target=#targets==1 and ActorManager.getCreatureNode(targets[1]) or (#targets==0 and character)
-    if not target or not DB.getPath(target):match("^charsheet%.[^.]+$") then
-      say("Target one PC to receive the bead, or clear targets to keep it.",cast)
-    elseif QuickSummonLegacy.freeAvailable(cast) then
-      DB.setValue(character,"qs_abeyance_holder","string",DB.getPath(target))
-      say("Arcane Abeyance ready. Choose a supported spell and slot of level 4 or lower.",cast)
-    else
-      say("Arcane Abeyance is not available until after a rest.",cast)
-    end
-    finish(cast)
-    return
-  elseif cast.resource=="release" then
-    local rows={}
-    for _,bead in ipairs(DB.getChildList("quicksummon_beads")) do
-      if DB.getValue(bead,"holder","")==path and DB.findNode(DB.getValue(bead,"effect","")) then
-        rows[#rows+1]={name=DB.getValue(bead,"spell",""),bead=DB.getPath(bead)}
-      end
-    end
-    if #rows==0 then say("No active Arcane Abeyance bead.",cast); finish(cast); return end
-    cast.slot,cast.noSlot=0,true
-    slotData(cast)
-    publish(cast,"bead","caster",rows,"Choose a bead to release.")
-    return
-  elseif cast.resource=="wish" then
-    if not QuickSummonLegacy.freeAvailable(cast) then
-      say("Limited Wish recovers in "..DB.getValue(character,"qs_feature_uses.wish",0).." long rest(s).",cast)
-      finish(cast); return
-    end
-    local rows={}
-    for _,name in ipairs(QuickSummonRules.limitedWishSpells()) do rows[#rows+1]={name=name} end
-    cast.slot,cast.noSlot=0,true
-    slotData(cast)
-    publish(cast,"wish","caster",rows,"Choose a Legacy summoning spell to duplicate at its base level.")
-    return
-  elseif cast.resource then
+  if cast.resource then
     local available=cast.resource~="wild" or QuickSummonLegacy.wildAvailable(character)
     if not available or not QuickSummonLegacy.freeAvailable(cast) then
       say("The feature has no available uses.",cast); finish(cast); return
@@ -1037,9 +954,6 @@ local function begin(character,node,host)
     cast.slot,cast.noSlot=0,true
     resolve(cast,getCandidates(cast))
     return
-  elseif DB.getValue(character,"qs_abeyance_holder","")~="" and p.level<=4 then
-    cast.holder=DB.getValue(character,"qs_abeyance_holder","")
-    cast.ritual=false
   end
   slotData(cast)
   say(DB.getValue(character,"name","Caster").." started "..p.name..".",cast)
@@ -1151,15 +1065,28 @@ local function dispatch(character,command,host)
   if not host and (cast.role~="caster" or cast.localCaster or owner(character)~=cast.user) then return end
   if not profile(cast.power) then finish(cast); return end
   if op=="cancel" then
-    if cast.holder then DB.deleteChild(character,"qs_abeyance_holder") end
     say(cast.profile.name.." cancelled.",cast)
     finish(cast)
     return
   end
   slotData(cast)
   local requested=tonumber(fields[4])
+  if op=="skipSlot" and cast.role=="caster" and canSkipSlot(cast) then
+    cast.skipSlot=fields[5]=="1"
+    if cast.slot==0 then cast.slot=nil end
+    slotData(cast)
+    if not cast.skipSlot and (cast.available[cast.slot] or 0)<=0 then
+      cast.slot=nil
+      slotData(cast)
+    end
+    if cast.stage=="setup" then setupStage(cast,true) else pickStage(cast,true) end
+    return
+  end
   if op=="slot" and cast.role=="caster" and not cast.noSlot then
-    if (requested==0 and cast.ritual) or (requested and (cast.available[requested] or 0)>0) then
+    if requested==0 and cast.ritual then
+      cast.slot,cast.skipSlot=0,false
+      slotData(cast)
+    elseif requested and (cast.available[requested] or 0)>0 then
       cast.slot=requested
     end
     if cast.stage=="setup" then setupStage(cast,true) else pickStage(cast,true) end
@@ -1171,7 +1098,7 @@ local function dispatch(character,command,host)
     return
   end
   if op=="refresh" then
-    if cast.stage=="wish" or cast.stage=="bead" or cast.stage=="movement" then
+    if cast.stage=="movement" then
       publish(cast,cast.stage,cast.role,cast.rows,"Select an option.")
     elseif cast.stage=="setup" then setupStage(cast,true) else pickStage(cast,true) end
     return
@@ -1181,27 +1108,11 @@ local function dispatch(character,command,host)
     publish(cast,cast.stage,cast.role,cast.rows,"No available slot selected. Choose a slot or cancel.")
     return
   end
-  if cast.stage=="wish" or cast.stage=="bead" or cast.stage=="movement" then
+  if cast.stage=="movement" then
     local row=cast.rows[tonumber(fields[5]) or 0]
     if not row then return end
-    if cast.stage=="movement" then
-      cast.familiarMovementPending=false
-      cast.familiarMovement=row.name:find("Swim",1,true) and "swim" or "fly"
-    else
-      local selected=QuickSummonRules.match(row.name)
-      if not selected then return end
-      cast.profile,cast.option,cast.slot=selected,1,selected.level
-      if row.bead then
-        local bead=DB.findNode(row.bead)
-        if not bead or DB.getValue(bead,"holder","")~=DB.getPath(character)
-            or not DB.findNode(DB.getValue(bead,"effect","")) then
-          say("This Arcane Abeyance bead has expired.",cast); finish(cast); return
-        end
-        cast.bead=row.bead
-        cast.slot=DB.getValue(bead,"slot",selected.level)
-        cast.stats={DB.getValue(bead,"attack",0),DB.getValue(bead,"dc",10)}
-      end
-    end
+    cast.familiarMovementPending=false
+    cast.familiarMovement=row.name:find("Swim",1,true) and "swim" or "fly"
     slotData(cast)
     setupStage(cast)
     return
@@ -1505,6 +1416,7 @@ function onTabletopInit()
         DB.setValue(power,"qs_endcast","string",cast)
       end
     end
+    QuickSummonCompanions.migrateWildfire(node)
     if isScaledSummon(node) then syncSummonActions(node) end
   end
 end

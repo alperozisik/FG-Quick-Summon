@@ -2,7 +2,6 @@ local rules
 local features
 local resources={
   faithful={count=1,rest="long"}, undying={count=1,rest="long"}, minions={count=1,rest="long"},
-  wish={count=1,rest="long"}, store={count=1,rest="short"},
   totem={count=1,rest="short"}, cannon={count=1,rest="long"}, drake={count=1,rest="long"},
   primal={count=1,rest="long"}, tentacle={rest="long"},
 }
@@ -26,7 +25,7 @@ function spendFree(cast)
   local key=resource(cast)
   if not key then return true end
   if not freeAvailable(cast) then return false end
-  local spent=key=="wish" and math.random(4) or DB.getValue(cast.character,path(key),0)+1
+  local spent=DB.getValue(cast.character,path(key),0)+1
   DB.setValue(cast.character,path(key),"number",spent)
   return true
 end
@@ -37,8 +36,7 @@ function rest(character,kind)
   for key,entry in pairs(resources) do
     if long or entry.rest=="short" then
       local count=DB.getValue(character,path(key),0)
-      local remaining=key=="wish" and math.max(0,count-1) or 0
-      if remaining~=count then DB.setValue(character,path(key),"number",remaining) end
+      if count~=0 then DB.setValue(character,path(key),"number",0) end
     end
   end
 end
@@ -463,12 +461,6 @@ function onInit()
     if kind=="tentacle" or kind=="totem" then
       local token=CombatManager.getTokenFromCT(ct)
       if token then token.setTargetable(false) end
-    end
-  end)
-  DB.addHandler("combattracker.list.*.effects.*","onDelete",function(effect)
-    local path=DB.getPath(effect)
-    for _,bead in ipairs(DB.getChildList("quicksummon_beads")) do
-      if DB.getValue(bead,"effect","")==path then DB.deleteNode(bead) end
     end
   end)
   DB.addHandler("combattracker.list.*.effects.*.label","onUpdate",removeIncapacitatedEchoes)

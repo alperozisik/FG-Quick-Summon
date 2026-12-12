@@ -105,10 +105,4 @@
   <icon name="qs_feature_window_undying" file="graphics/window_icons/undying_servitude.png" />
   <icon name="qs_feature_minions" file="graphics/icons/minions_of_chaos.png" />
   <icon name="qs_feature_window_minions" file="graphics/window_icons/minions_of_chaos.png" />
-  <icon name="qs_feature_wish" file="graphics/icons/limited_wish.png" />
-  <icon name="qs_feature_window_wish" file="graphics/window_icons/limited_wish.png" />
-  <icon name="qs_feature_store" file="graphics/icons/arcane_abeyance.png" />
-  <icon name="qs_feature_window_store" file="graphics/window_icons/arcane_abeyance.png" />
-  <icon name="qs_feature_release" file="graphics/icons/release_arcane_abeyance.png" />
-  <icon name="qs_feature_window_release" file="graphics/window_icons/release_arcane_abeyance.png" />
 </root>

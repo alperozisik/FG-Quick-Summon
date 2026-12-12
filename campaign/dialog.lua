@@ -39,6 +39,10 @@ function loadRevision()
   local highestSlot=DB.getValue(node,"highestSlot",baseSlot)
   local show=DB.getValue(node,"showSlots",0)==1
   slotslabel.setVisible(show)
+  local skipSlotToggle=DB.getValue(node,"skipSlotToggle",0)==1
+  skipSlot.setVisible(skipSlotToggle)
+  skipSlotLabel.setVisible(skipSlotToggle)
+  skipSlot.setValue(DB.getValue(node,"skipSlot",0))
   for i=1,9 do
     local button=self["slot"..i]
     local slot=baseSlot+i-1
@@ -202,6 +206,15 @@ function pickSlot(index)
   end
   busy=true
   QuickSummon.submit(node,"slot",requested)
+end
+
+function toggleSkipSlot(value)
+  if busy then
+    skipSlot.setValue(DB.getValue(node,"skipSlot",0))
+    return
+  end
+  busy=true
+  QuickSummon.submit(node,"skipSlot",nil,tostring(value))
 end
 
 function toggleTemplates(value)
