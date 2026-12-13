@@ -131,6 +131,7 @@ local function registerProfiles()
   })
 
   profiles["spirit of death"].school="necromancy"
+  profiles["summon undead"].school="necromancy"
 
   local familiar = {"Bat","Cat","Crab","Frog","Hawk","Lizard","Octopus","Owl",
     "Poisonous Snake","Quipper","Rat","Raven","Sea Horse","Spider","Weasel"}
@@ -219,15 +220,68 @@ function normalize(value)
   return tostring(value or ""):lower():gsub("[^%w]+", " "):match("^%s*(.-)%s*$")
 end
 
-function match(name, level)
+local modernProfiles
+local modernExcluded={
+  ["conjure animals"]=true, ["conjure celestial"]=true, ["conjure elemental"]=true,
+  ["conjure fey"]=true, ["conjure minor elementals"]=true, ["conjure woodland beings"]=true,
+}
+
+local function registerModernProfiles()
+  modernProfiles={}
+  local function add(name, changes)
+    local rule={}
+    for k,v in pairs(profiles[normalize(name)] or {}) do rule[k]=v end
+    for k,v in pairs(changes) do rule[k]=v end
+    rule.name,rule.edition=name,"2024"
+    modernProfiles[normalize(name)]=rule
+  end
+  for _,name in ipairs({"Summon Beast","Summon Fey","Summon Undead","Summon Aberration",
+      "Summon Construct","Summon Elemental","Summon Celestial","Summon Fiend"}) do
+    add(name,{mode="modernstat",template=profiles[normalize(name)].prefix})
+  end
+  modernProfiles["summon aberration"].forms={"Beholderkin","Slaad","Mind Flayer"}
+  local function summon(name,level,prefix,creature,forms,minutes)
+    add(name,{level=level,mode="modernstat",template=prefix,creature=creature,forms=forms,
+      chooser="caster",concentration=minutes,initiative="after",upcast=true})
+  end
+  summon("Summon Dragon",5,"Draconic Spirit","Dragon",{"Acid","Cold","Fire","Lightning","Poison"},60)
+  summon("Giant Insect",4,"Giant Insect","Beast",{"Centipede","Spider","Wasp"},10)
+  summon("Summon Dinosaur",6,"Dinosaur Spirit","Beast",{"Ankylosaur","Triceratops","Tyrannosaur"},60)
+  summon("Summon Plant",5,"Plant Spirit","Plant",{"Fungus","Tree","Vine"},60)
+  summon("Battle Familiar",2,"Battle Familiar","Celestial/Fey/Fiend",{"Brute","Flyer","Stalker"})
+  modernProfiles["battle familiar"].types={"Celestial","Fey","Fiend"}
+  modernProfiles["battle familiar"].minutes=60
+  modernProfiles["battle familiar"].initiative="roll"
+  modernProfiles["battle familiar"].unique="familiar"
+  modernProfiles["battle familiar"].dismiss=true
+  add("Homunculus Servant",{level=2,feature=false,class=false,minimum=false,companion=false,
+    mode="modernstat",template="Homunculus Servant",chooser="caster",upcast=true,initiative="after",
+    creature="Construct",school="conjuration",note="The new homunculus replaces the previous one."})
+  add("Find Steed",{mode="modernstat",template="Otherworldly Steed",upcast=true,initiative="share",
+    creature="Celestial/Fey/Fiend",names=false})
+  add("Find Familiar",{mode="familiar",creature="Beast",names=false})
+  add("Animate Objects",{budget=false,countStep=false,upcast=true,initiative="after"})
+  add("Spiritual Weapon",{minutes=false,concentration=1})
+  add("Primal Companion",{mode="modernstat",template="Primal Companion",upcast=false})
+  add("Steel Defender",{mode="modernstat",template="Steel Defender",chooser="caster",initiative="share"})
+  add("Eldritch Cannon",{})
+  for _,name in ipairs({"Animate Dead","Create Undead","Gate","Phantom Steed","Planar Ally"}) do add(name,{}) end
+end
+
+function match(name, level, edition)
   if not profiles then
     profiles = {}
     registerProfiles()
+    registerModernProfiles()
   end
   local normalized = normalize(name):gsub(" legacy$", "")
   if normalized=="wildfire spirit" then normalized="summon wildfire spirit" end
-  local profile = profiles[normalized]
-  if profile and (not level or level == 0 or profile.level == level) then
+  if edition=="2024" and modernExcluded[normalized] then return end
+  local profile = (edition=="2024" and modernProfiles[normalized]) or profiles[normalized]
+  if normalized=="homunculus servant" and level~=nil then
+    profile=level==0 and profiles[normalized] or edition=="2024" and modernProfiles[normalized] or nil
+  end
+  if profile and (not level or level==0 or profile.level==level) then
     return profile
   end
 end
@@ -240,20 +294,34 @@ local actionProfiles = {
   ["minions of chaos"]={"Conjure Elemental","minions","warlock",9},
 }
 
-function actionProfile(name,level)
-  local base=match(name,level)
+local modernActions={
+  ["pact of the chain"]={"Find Familiar","chain","warlock",1},
+  ["wild companion"]={"Find Familiar","wild24","druid",2},
+  ["faithful steed"]={"Find Steed","steed24","paladin",5},
+  ["dragon companion"]={"Summon Dragon","dragon24","sorcerer",18},
+  ["fey reinforcements"]={"Summon Fey","fey24","ranger",11},
+  ["beasts of ill omen"]={"Summon Beast","beast24","sorcerer",6},
+  ["warlike familiar"]={"Battle Familiar","battle24"},
+  ["familiar friend"]={"Find Familiar","familiar24"},
+}
+
+function actionProfile(name,level,edition)
+  local base=match(name,level,edition)
   if base then return base end
-  local info=actionProfiles[normalize(name)]
+  local key=normalize(name):gsub(" legacy$","")
+  local info=(edition=="2024" and modernActions[key]) or actionProfiles[key]
   if info then
-    return {name=info[1], resource=info[2], class=info[3], minimum=info[4], level=0}
+    return {name=info[1], resource=info[2], class=info[3], minimum=info[4], level=0,
+      edition=(edition=="2024" and modernActions[key]) and edition or nil}
   end
 end
 
 function variant(base,resource)
   local result={}
   for k,v in pairs(base) do result[k]=v end
-  if resource=="wild" then
+  if resource=="wild" or resource=="wild24" then
     result.forms={"Fey"}
+    if resource=="wild24" then result.longRest=true end
   elseif resource=="faithful" then
     result.groups=nil
     result.chooser="caster"
@@ -279,13 +347,18 @@ function canScale(p)
   return p.thresholds or p.capStep or p.capAt9 or p.scales or p.countStep or p.upcast
 end
 
-function spiritualWeaponDice(slot)
+function spiritualWeaponDice(slot,edition)
+  if edition=="2024" then return 1+math.max(0,slot-2) end
   return 1+math.floor(math.max(0,slot-2)/2)
 end
 
 function upcastNotice(p, slot)
   if p.mode=="weapon" then
-    local bonus=spiritualWeaponDice(slot)-1
+    local bonus=spiritualWeaponDice(slot,p.edition)-1
+    if p.edition=="2024" then
+      return bonus==0 and "Level 2: 1d8 + spellcasting modifier."
+        or string.format("Upcast damage bonus: +%dd8.",bonus)
+    end
     if bonus>0 then
       if (slot-p.level)%2==1 then
         return string.format("Level %d gives the same +%dd8 damage as level %d.",slot,bonus,slot-1),true

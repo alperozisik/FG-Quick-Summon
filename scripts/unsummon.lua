@@ -82,7 +82,8 @@ local function snapshot(node)
     pet=DB.getValue(node, "qs_pet", 0)==1,
     user=DB.getValue(node, "qs_assigned_user", ""),
     ct=capture(node, {active=true, tokenrefid=true, tokenrefnode=true, undodamage=true,
-      qs_duration=true, qs_timer=true}),
+      qs_duration=true, qs_timer=true, qs_owner_resist=true}),
+    resistance=captureEffect(DB.findNode(DB.getValue(node,"qs_owner_resist",""))),
     record=record and capture(record),
   }
   local token = CombatManager.getTokenFromCT(node)
@@ -142,6 +143,10 @@ function undo()
     local node, entry = item.node, item.entry
     if item.record then write(item.record, entry.record, links) end
     write(node, entry.ct, links)
+    if entry.resistance then
+      local effect=restoreEffect(entry.resistance)
+      if effect then DB.setValue(node,"qs_owner_resist","string",DB.getPath(effect)) end
+    end
     DB.setValue(node,"qs_pet","number",item.pet and 1 or 0)
     if not item.pet then
       local class, path=DB.getValue(node,"link","","")
@@ -348,7 +353,10 @@ function dismiss(node, why, concentration)
     end
   end
   local timer=DB.findNode(DB.getValue(node,"qs_timer",""))
-  local savedTimer=(concentration or why=="Caster dismissed the summon") and captureEffect(timer)
+  if why=="Summon reduced to 0 HP" then
+    concentration=concentration or captureEffect(DB.findNode(DB.getValue(node,"qs_duration","")))
+  end
+  local savedTimer=(concentration or why=="Caster dismissed the summon" or why=="Summon reduced to 0 HP") and captureEffect(timer)
   DB.setValue(node,"qs_duration","string","")
   QuickSummonLifetime.clear(node)
   pending[#pending+1]={path=path,cast=cast,name=DB.getValue(node,"name","Summon"),reason=why,

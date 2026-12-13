@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] - 2026-12-13
+
+- Added edition-aware spell and class feature selection for D&D 5E 2014 and D&D 5.5E 2024 in the same package.
+- Added 2024 summon, familiar, mount, undead, and object profiles, including Giant Insect, and the 2024 Spiritual Weapon concentration and upcast rules.
+- Added support for Arcana Unleashed summon spells and relevant Wizard and familiar cast choices, Eberron's Homunculus Servant and revised artificer companions, and Ravenloft's Beasts of Ill Omen.
+- Added regression checks for mixed-edition records, generated creature forms, and class resource use.
+
 ## [0.1.30] - 2026-12-12
 
 - Moved the Confirm Unsummon buttons inward and increased the gap between them.

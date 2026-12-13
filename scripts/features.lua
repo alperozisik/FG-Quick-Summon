@@ -1,38 +1,53 @@
-local function legacy()
-  return not OptionsManager.isOption("GAVE","2024")
-end
-
 local function characterOf(actor)
   local node=ActorManager.getCTNode(actor)
   local origin=node and DB.getValue(node,"polymorphism_originator","") or ""
   return (origin~="" and DB.findNode(origin)) or ActorManager.getCreatureNode(actor)
 end
 
-function hasFeature(character, feature)
-  if not legacy() or not character then return false end
-  for _,list in ipairs({"featurelist","powers"}) do
+function hasFeature(character, feature, edition)
+  if not character or not feature then return false end
+  for _,list in ipairs({"featurelist","featlist","powers"}) do
     for _,record in ipairs(DB.getChildList(character,list)) do
-      if QuickSummonRules.normalize(DB.getValue(record,"name","")):gsub(" legacy$","")==feature then return true end
+      if QuickSummonRules.normalize(DB.getValue(record,"name","")):gsub(" legacy$","")==feature
+          and (not edition or QuickSummonModern.recordEdition(record)==edition) then return true end
     end
   end
   return false
 end
 
-function classLevel(character, class, feature)
-  if not legacy() or not character then return 0 end
-  local found=feature==nil or hasFeature(character,feature)
+local subclasses={["focused conjuration"]={"conjuration","conjurer"},["durable summons"]={"conjuration","conjurer"},
+  ["splintered summons"]={"conjurer"},["undead thralls"]={"necromancy","necromancer"},
+  ["undead familiar"]={"necromancer"},["animating performance"]={"creation"},["steel defender"]={"battle smith"},
+  ["spirit totem"]={"shepherd"},["mighty summoner"]={"shepherd"},["guardian spirit"]={"shepherd"},
+  ["faithful summons"]={"shepherd"},["eldritch cannon"]={"artillerist"},["manifest echo"]={"echo knight"},
+  ["tentacle of the deeps"]={"fathomless"},["fey reinforcements"]={"fey wanderer"},
+  ["dragon companion"]={"draconic"},["phantasmal creatures"]={"illusionist"},["create thrall"]={"great old one"},
+  ["beasts of ill omen"]={"shadow sorcery"}}
+local core2024={["faithful steed"]="paladin",["wild companion"]="druid"}
+
+function classLevel(character, class, feature, edition)
+  if not character then return 0 end
   for _,record in ipairs(DB.getChildList(character,"classes")) do
-    local spec=QuickSummonRules.normalize(DB.getValue(record,"specialization",""))
-    local expected=({["focused conjuration"]="conjuration",["durable summons"]="conjuration",
-      ["undead thralls"]="necromancy",["animating performance"]="creation",["steel defender"]="battle smith",
-      ["spirit totem"]="shepherd",["mighty summoner"]="shepherd",["guardian spirit"]="shepherd",
-      ["faithful summons"]="shepherd",
-      ["eldritch cannon"]="artillerist",["manifest echo"]="echo knight",
-      ["tentacle of the deeps"]="fathomless"})[feature]
-    if QuickSummonRules.normalize(DB.getValue(record,"name","")):gsub(" legacy$","")==class
-        and DB.getValue(record,"specializationversion","")~="2024"
-        and (found or (expected and (" "..spec.." "):find(" "..expected.." ",1,true))) then
-      return DB.getValue(record,"level",0)
+    if QuickSummonRules.normalize(DB.getValue(record,"name","")):gsub(" legacy$","")==class then
+      local spec=QuickSummonRules.normalize(DB.getValue(record,"specialization",""))
+      local specVersion=DB.getValue(record,"specializationversion","")
+      local classVersion=DB.getValue(record,"version","")
+      local candidate=(spec~="" and specVersion~="" and specVersion) or classVersion
+      if spec~="" and DB.getChild and DB.getChild(record,"specializationversion") and subclasses[feature] then
+        candidate=specVersion~="" and specVersion or "2014"
+      elseif candidate=="" then
+        candidate=(spec~="" and subclasses[feature]) and "2014"
+          or (OptionsManager.isOption("GAVE","2024") and "2024" or "2014")
+      end
+      local found=feature and hasFeature(character,feature,edition)
+      if not edition or candidate==edition or found then
+        if not feature or found or (candidate=="2024" and core2024[feature]==class) then
+          return DB.getValue(record,"level",0)
+        end
+        for _,name in ipairs(subclasses[feature] or {}) do
+          if (" "..spec.." "):find(" "..name.." ",1,true) then return DB.getValue(record,"level",0) end
+        end
+      end
     end
   end
   return 0
@@ -52,7 +67,7 @@ local function effectSchool(effect, character)
   if name=="" then return end
   for _,power in ipairs(DB.getChildList(character,"powers")) do
     if QuickSummonRules.normalize(DB.getValue(power,"name",""))==name then
-      local result=school(power,QuickSummonRules.match(name,DB.getValue(power,"level",0)))
+      local result=school(power,QuickSummonRules.match(name,DB.getValue(power,"level",0),QuickSummonModern.recordEdition(power)))
       if result then return result end
     end
   end
@@ -62,7 +77,8 @@ end
 
 function focusedOnDamage(actor)
   local character=characterOf(actor)
-  if classLevel(character,"wizard","focused conjuration")<10 then return false end
+  if classLevel(character,"wizard","focused conjuration","2024")<10
+      and classLevel(character,"wizard","focused conjuration","2014")<10 then return false end
   local effects=ActionSave.getConcentrationEffects(actor)
   if #effects==0 then return false end
   for _,info in ipairs(effects) do
@@ -73,7 +89,7 @@ end
 
 function undeadLevel(character,profile)
   if profile and not profile.createsUndead then return 0 end
-  local level=classLevel(character,"wizard","undead thralls")
+  local level=classLevel(character,"wizard","undead thralls","2014")
   return level>=6 and level or 0
 end
 

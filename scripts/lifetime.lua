@@ -121,12 +121,36 @@ local function breakRestConcentration(actor,kind)
   end
 end
 
+local function onTemporaryHPChanged(field)
+  local node=DB.getChild(field,"..")
+  local path=node and DB.getValue(node,"qs_durable_resist","") or ""
+  if path=="" then return end
+  local hp=DB.getValue(node,"hptemp",0)
+  local before=DB.getValue(node,"qs_durable_hp",0)
+  if hp<=0 or hp>before then
+    DB.setValue(node,"qs_durable_hp","number",0)
+    DB.setValue(node,"qs_durable_resist","string","")
+    for _,effect in ipairs(DB.getChildList(node,"effects")) do
+      if DB.getValue(effect,"qs_durable",0)==1 then DB.deleteNode(effect); break end
+    end
+  else
+    DB.setValue(node,"qs_durable_hp","number",hp)
+  end
+end
+
 local function restClassFeatures(actor,kind)
   local ownerPath=casterPath(actor)
   if ownerPath=="" or restSeen[ownerPath] then return end
   restSeen[ownerPath]=true
   local character=DB.findNode(ownerPath)
   QuickSummonLegacy.rest(character,kind)
+  if kind=="long" or kind=="overnight" then
+    for _,summon in pairs(CombatManager.getCombatantNodes()) do
+      if DB.getValue(summon,"qs_owner","")==ownerPath and DB.getValue(summon,"qs_long_rest",0)==1 then
+        QuickSummonUnsummon.dismiss(summon,"Caster finished a long rest")
+      end
+    end
+  end
 end
 
 function restCaster(character,kind)
@@ -165,6 +189,7 @@ function onInit()
     "option_entry_cycler",{baselabel="1 hour",baseval="1h",labels="8 hours|7 days|Not managed",
       values="8h|7d|manual",default="8h"})
   DB.addHandler("combattracker.list.*.effects.*","onDelete",onTimerDeleted)
+  DB.addHandler("combattracker.list.*.hptemp","onUpdate",onTemporaryHPChanged)
 
   local normalDelete=CombatManager.deleteCombatant
   CombatManager.deleteCombatant=function(node)

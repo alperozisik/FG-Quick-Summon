@@ -156,7 +156,8 @@ function refreshSelection()
     selectionTotal.setValue(budget>0 and string.format("Size budget: %d / %d",spent,budget)
       or string.format("Total selected: %d / %d",count,maxTotal))
   end
-  local hasSlot=(level==0 and DB.getValue(node,"ritual",0)==1) or DB.getValue(node,"slot"..level,0)>0
+  local stage=DB.getValue(node,"stage","")
+  local hasSlot=stage=="casting" or stage=="details" or (level==0 and DB.getValue(node,"ritual",0)==1) or DB.getValue(node,"slot"..level,0)>0
   confirm.setEnabled(hasSlot and (count>0 or (setup and #entries==0)))
 end
 

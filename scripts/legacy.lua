@@ -4,6 +4,9 @@ local resources={
   faithful={count=1,rest="long"}, undying={count=1,rest="long"}, minions={count=1,rest="long"},
   totem={count=1,rest="short"}, cannon={count=1,rest="long"}, drake={count=1,rest="long"},
   primal={count=1,rest="long"}, tentacle={rest="long"},
+  steed24={count=1}, dragon24={count=1}, fey24={count=1}, undead24={count=1},
+  familiar24={count=1}, battle24={count=1}, phantasmbeast24={count=1}, phantasmfey24={count=1},
+  split24={count=1},
 }
 local function path(key)
   return "qs_feature_uses."..key
@@ -14,17 +17,17 @@ function resource(cast)
   return resources[key] and key
 end
 
-function freeAvailable(cast)
-  local key=resource(cast)
+function freeAvailable(cast,key)
+  key=key or resource(cast)
   if not key then return true end
   local count=resources[key].count or ActorManager5E.getAbilityBonus(ActorManager.resolveActor(cast.character),"prf")
   return DB.getValue(cast.character,path(key),0)<count
 end
 
-function spendFree(cast)
-  local key=resource(cast)
+function spendFree(cast,key)
+  key=key or resource(cast)
   if not key then return true end
-  if not freeAvailable(cast) then return false end
+  if not freeAvailable(cast,key) then return false end
   local spent=DB.getValue(cast.character,path(key),0)+1
   DB.setValue(cast.character,path(key),"number",spent)
   return true
@@ -47,15 +50,21 @@ local function wildShape(character)
   end
 end
 
-function wildAvailable(character)
+function wildAvailable(character,modern)
   local power=wildShape(character)
   if not power then return false end
-  return DB.getValue(power,"cast",0)<2 or features.classLevel(character,"druid")>=20
+  local level=features.classLevel(character,"druid",nil,modern and "2024" or nil)
+  if modern then
+    local max=DB.getValue(power,"prepared",0)
+    if max<=0 then max=level>=17 and 4 or level>=6 and 3 or 2 end
+    return DB.getValue(power,"cast",0)<max
+  end
+  return DB.getValue(power,"cast",0)<2 or level>=20
 end
 
-function spendWild(character)
-  if not wildAvailable(character) then return false end
-  if features.classLevel(character,"druid")<20 then
+function spendWild(character,modern)
+  if not wildAvailable(character,modern) then return false end
+  if modern or features.classLevel(character,"druid")<20 then
     local power=wildShape(character)
     DB.setValue(power,"cast","number",DB.getValue(power,"cast",0)+1)
   end
@@ -107,11 +116,22 @@ end
 
 function familiar(node,cast)
   local chain=cast.chain
-  local invested=chain and features.hasFeature(cast.character,"investment of the chain master")
-  if not chain then DB.deleteChildren(node,"actions"); return end
+  local modern=cast.profile.edition=="2024"
+  local invested=chain and features.hasFeature(cast.character,"investment of the chain master",modern and "2024" or "2014")
+  if not chain and not cast.undeadFamiliar then
+    if modern then
+      for _,action in ipairs(DB.getChildList(node,"actions")) do
+        local desc=DB.getValue(action,"desc",""):lower()
+        if desc:find("attack roll",1,true) or desc:find(" attack:",1,true) or desc:find("to hit",1,true) then
+          DB.deleteNode(action)
+        end
+      end
+    else DB.deleteChildren(node,"actions") end
+    return
+  end
   if invested then
     local travel=cast.familiarMovement or "fly"
-    local speed=DB.getValue(node,"speed","")
+    local speed=DB.getValue(node,"speed",""):lower()
     if not speed:find(travel.." ",1,true) then
       DB.setValue(node,"speed","string",speed..(speed~="" and ", " or "")..travel.." 40 ft.")
     else
@@ -123,13 +143,13 @@ function familiar(node,cast)
     local dc=8+ActorManager5E.getAbilityBonus(actor,"charisma")+ActorManager5E.getAbilityBonus(actor,"prf")
     for _,action in ipairs(DB.getChildList(node,"actions")) do
       local desc=DB.getValue(action,"desc","")
-      if desc:find("Weapon Attack:",1,true) then
+      if not modern and desc:find("Weapon Attack:",1,true) then
         desc=desc:gsub("(%a+) damage","%1 magic damage")
       end
       DB.setValue(action,"desc","string",(desc:gsub("DC %d+","DC "..dc)))
     end
   end
-  DB.setValue(node,"qs_chainsense","number",features.hasFeature(cast.character,"voice of the chain master") and 1 or 0)
+  DB.setValue(node,"qs_chainsense","number",features.hasFeature(cast.character,"voice of the chain master","2014") and 1 or 0)
 end
 
 local function set(node,field,value)
@@ -141,7 +161,7 @@ function mapRecord(node,cast,row)
   local actor=ActorManager.resolveActor(cast.character)
   local size,speed,hp,ac,token="Medium","0 ft.",1,10
   if p.feature=="cannon" then
-    local level=features.classLevel(cast.character,p.class,"eldritch cannon")
+    local level=features.classLevel(cast.character,p.class,"eldritch cannon",p.edition)
     size=row.name:match("^%w+")
     speed="15 ft., climb 15 ft."
     hp,ac=5*level,18
@@ -315,7 +335,16 @@ function mapAction(character,power,kind,index,op)
   end
   if cannonType=="Protector" then
     if op=="damage" then return end
+    local modern=DB.getValue(marker,"qs_edition","")=="2024"
     local value=math.random(8)+mod
+    if modern then value=math.max(value,1) end
+    local chosen={}
+    if modern then
+      for _,t in ipairs(TargetingManager.getFullTargets(actor)) do
+        local ct=ActorManager.getCTNode(t)
+        if ct then chosen[DB.getPath(ct)]=true end
+      end
+    end
     local count=0
     for _,other in pairs(CombatManager.getCombatantNodes()) do
       local d=distance(marker,other)
@@ -329,7 +358,7 @@ function mapAction(character,power,kind,index,op)
     end
     GameManager.setRecordFieldValue(ActorManager.resolveActor(marker),"hptemp","number",
       math.max(value,DB.getValue(marker,"hptemp",0)))
-    notice("Protector rolled "..math.max(0,value).." temporary HP for the cannon and "..count.." nearby allies.")
+    notice("Protector rolled "..math.max(0,value).." temporary HP for the cannon and "..count.." nearby creatures.")
     return
   end
   local label,range,maxDistance="Tentacle of the Deeps","M",10

@@ -251,23 +251,34 @@ end
 local function cleanupDefeated(_,target)
   local node=ActorManager.getCTNode(target)
   if not node then return end
-  if cleanupKeys[DB.getValue(node,"qs_unique","")] and
-      DB.getValue(node,"wounds",0)>=DB.getValue(node,"hptotal",1) then
-    CombatManager.deleteCombatant(node)
-    return
+  local modern=DB.getValue(node,"qs_edition","")=="2024"
+  if DB.getValue(node,"wounds",0)>=DB.getValue(node,"hptotal",1) then
+    if modern and DB.getValue(node,"qs_disappear_zero",0)==1 then
+      QuickSummonUnsummon.dismiss(node,"Summon reduced to 0 HP")
+      return
+    elseif not modern and cleanupKeys[DB.getValue(node,"qs_unique","")] then
+      CombatManager.deleteCombatant(node)
+      return
+    end
   end
   if not ActorManager.isPC(target) or (ActorHealthManager.getHealthStatus(target) or ""):lower()~="dead" then return end
   local character=ActorManager.getCreatureNode(target)
   if not character then return end
   local path=DB.getPath(character)
-  for _,entry in pairs(CombatManager.getCombatantNodes()) do
-    local key=DB.getValue(entry,"qs_unique","")
-    local power=DB.findNode(DB.getValue(entry,"qs_power",""))
-    if (cleanupKeys[key] or (power and normalized(DB.getValue(power,"name",""))=="primal companion"))
-        and DB.getValue(entry,"qs_owner","")==path then
-      CombatManager.deleteCombatant(entry)
+  QuickSummonUnsummon.batch(function()
+    for _,entry in pairs(CombatManager.getCombatantNodes()) do
+      if DB.getValue(entry,"qs_owner","")==path then
+        local key=DB.getValue(entry,"qs_unique","")
+        local power=DB.findNode(DB.getValue(entry,"qs_power",""))
+        if DB.getValue(entry,"qs_owner_death",0)==1 then
+          QuickSummonUnsummon.dismiss(entry,"Caster died")
+        elseif DB.getValue(entry,"qs_edition","")~="2024" and (cleanupKeys[key]
+            or (power and normalized(DB.getValue(power,"name",""))=="primal companion")) then
+          CombatManager.deleteCombatant(entry)
+        end
+      end
     end
-  end
+  end)
 end
 
 function onInit()

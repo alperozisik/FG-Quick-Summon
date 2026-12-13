@@ -8,6 +8,7 @@ root = Path(__file__).resolve().parents[1]
 source = b""
 for name, filename in (
     ("QuickSummonRules", "rules.lua"),
+    ("QuickSummonModern", "modern.lua"),
     ("QuickSummonFeatures", "features.lua"),
     ("QuickSummonLegacy", "legacy.lua"),
     ("QuickSummonCompanions", "companions.lua"),
@@ -57,7 +58,12 @@ effects[2]={nodeEffect={sName="Bless (C)"}}
 assert(not f.focusedOnDamage(char))
 effects[2]=nil
 modern=true
-assert(not f.focusedOnDamage(char))
+assert(f.focusedOnDamage(char)) -- An old subclass still works in a modern campaign.
+char.classes[1].specializationversion="2024"
+char.classes[1].specialization="Conjurer"
+assert(f.focusedOnDamage(char))
+char.classes[1].specializationversion=nil
+char.classes[1].specialization="School of Conjuration"
 modern=false
 char.classes[1]={name="Wizard",level=6,specialization="School of Necromancy"}
 assert(f.undeadLevel(char,QuickSummonRules.match("Animate Dead"))==6)

@@ -10,10 +10,13 @@ local normalUse, normalAction, normalAddInitiative
 
 local function iconFor(value,window)
   local feature=type(value)=="table" and value.featureIcon
-  if feature then return (window and "qs_feature_window_" or "qs_feature_")..feature end
+  if feature=="wild24" then feature="wild" end
+  if feature and not feature:match("24$") then return (window and "qs_feature_window_" or "qs_feature_")..feature end
   local p=type(value)=="table" and value.profile or (value and QuickSummonRules.match(value))
   if not p then return nil end
-  local key=QuickSummonRules.normalize(p.name):gsub(" ","_")
+  local key=QuickSummonRules.normalize(p.name=="Summon Dragon" and "Summon Draconic Spirit" or p.name):gsub(" ","_")
+  if p.edition=="2024" and (p.name=="Giant Insect" or p.name=="Summon Dinosaur" or p.name=="Summon Plant"
+      or p.name=="Battle Familiar" or p.name=="Homunculus Servant") then return "qs_extension_icon" end
   return (window and "qs_window_" or "qs_spell_")..key
 end
 
@@ -26,11 +29,11 @@ local function owner(node)
 end
 
 local function profile(node)
-  if not node or OptionsManager.isOption("GAVE","2024") then return end
-  if tostring(DB.getValue(node,"version","")) == "2024" then return end
+  if not node then return end
   local path = DB.getPath(node)
   if not path:match("^charsheet%.[^.]+%.powers%.[^.]+$") then return end
-  return QuickSummonRules.actionProfile(DB.getValue(node,"name",""),tonumber(DB.getValue(node,"level",0)))
+  return QuickSummonRules.actionProfile(DB.getValue(node,"name",""),tonumber(DB.getValue(node,"level",0)),
+    QuickSummonModern.recordEdition(node))
 end
 
 function isManagedSpell(node)
@@ -38,7 +41,7 @@ function isManagedSpell(node)
 end
 
 local function canSkipSlot(cast)
-  return not cast.noSlot and not cast.resource and not cast.profile.feature
+  return not cast.split and not cast.noSlot and not cast.resource and not cast.profile.feature
 end
 
 local function slotData(cast)
@@ -86,14 +89,15 @@ local function hasActiveInitiative(node)
     (DB.getValue(node,"initresult",0) ~= 0 or CombatManager.getActiveCT() ~= nil)
 end
 
-local function catalog()
+local function catalog(edition)
   local result, seen = {}, {}
   for _,path in ipairs(RecordDataManager.getDataPaths("npc")) do
     for _,node in pairs(DB.getChildrenGlobal(path)) do
       local key = DB.getPath(node)
       local name = DB.getValue(node,"name","")
+      local recordEdition=QuickSummonModern.recordEdition(node,"2014")
       if (DB.getModule(node) or "")~="" and not seen[key] and name~=""
-          and tostring(DB.getValue(node,"version",""))~="2024" then
+          and (edition=="2024" or recordEdition=="2014") then
         seen[key]=true
         local fullType = DB.getValue(node,"type","")
         local creature = fullType:match("^%s*([%a]+)") or fullType
@@ -101,7 +105,7 @@ local function catalog()
         local cr = QuickSummonRules.crValue(DB.getValue(node,"cr",""))
         local templateBase=QuickSummonRules.templateBase(name)
         result[#result+1] = {
-          key=key, name=name, normalized=normalized, creature=creature, fullType=fullType,
+          key=key, name=name, normalized=normalized:gsub(" legacy$",""), edition=recordEdition, creature=creature, fullType=fullType,
           cr=cr, crLabel=cr and QuickSummonRules.crText(cr) or "-",
           size=DB.getValue(node,"size",""),
           isSwarm=fullType:lower():find("swarm",1,true) ~= nil or normalized:match("^swarm of ") ~= nil,
@@ -114,6 +118,7 @@ local function catalog()
   end
   table.sort(result,function(a,b)
     if a.normalized~=b.normalized then return a.normalized<b.normalized end
+    if a.edition~=b.edition then return a.edition=="2024" end
     return a.key<b.key
   end)
   return result
@@ -138,7 +143,10 @@ local function getCandidates(cast)
     local name=p.forms and p.forms[cast.option] or (p.feature=="echo" and DB.getValue(cast.character,"name","").."'s Echo" or p.name)
     return {{name=name,creature=p.creature,crLabel="-",mapEntity=true}}
   end
-  local all = catalog()
+  local all = catalog(p.edition)
+  if p.mode=="modernstat" or (p.edition=="2024" and p.mode=="objects") then
+    return QuickSummonModern.candidates(p,all)
+  end
   if p.mode=="classcompanion" then return QuickSummonCompanions.candidates(p,all) end
   if p.feature and p.mode~="catalog" then
     for _,npc in ipairs(all) do
@@ -181,15 +189,31 @@ local function getCandidates(cast)
   for _,name in ipairs(p.names or {}) do names[QuickSummonRules.normalize(name)]=true end
   if p.unique=="familiar" and cast.chain then
     for _,name in ipairs({"imp","pseudodragon","quasit","sprite"}) do names[name]=true end
+    if p.edition=="2024" then
+      for _,name in ipairs({"skeleton","slaad tadpole","sphinx of wonder","venomous snake"}) do names[name]=true end
+    end
+  end
+  if cast.undeadFamiliar then names.skeleton,names.zombie=true,true end
+  local modernNames={}
+  if p.edition=="2024" then
+    for _,npc in ipairs(all) do
+      if npc.edition=="2024" and not npc.templateBase and not npc.isTemplate then modernNames[npc.normalized]=true end
+    end
   end
   for _,npc in ipairs(all) do
+    local preferred=npc.edition=="2024" or not modernNames[npc.normalized]
     local accepted = false
     if p.mode=="catalog" then
       accepted=QuickSummonRules.eligibility(p,npc,cast.cap,cast.option)
+    elseif p.mode=="familiar" then
+      local beast=npc.creature:lower()=="beast" and npc.cr==0 and not npc.isSwarm
+      local name=QuickSummonRules.normalize(npc.templateBase or npc.name):gsub(" legacy$","")
+      accepted=not npc.isTemplate and (beast or names[name])
     elseif p.mode=="fixed" then
-      accepted=names[QuickSummonRules.normalize(npc.templateBase or npc.name)] and not npc.isTemplate
+      local name=QuickSummonRules.normalize(npc.templateBase or npc.name):gsub(" legacy$","")
+      accepted=names[name] and not npc.isTemplate
     elseif p.mode=="undead" then
-      npc.limit=undead[npc.templateBase or npc.name]
+      npc.limit=undead[(npc.templateBase or npc.name):gsub(" [Ll]egacy$","")]
       accepted=npc.limit~=nil
     elseif p.mode=="objects" then
       local cost=objectCost(npc)
@@ -198,7 +222,7 @@ local function getCandidates(cast)
       npc.cost=cost
     end
     local identifier=npc.normalized.."|"..npc.creature:lower().."|"..npc.crLabel
-    if accepted and not seen[identifier] then
+    if accepted and preferred and not seen[identifier] then
       rows[#rows+1]=npc
       seen[identifier]=true
     end
@@ -230,12 +254,12 @@ local function notifyView(cast, node, role)
 end
 
 local function allowsPartialSelection(profile)
-  return profile.countStep and profile.mode~="catalog" and profile.mode~="spirit"
+  return profile.mode=="objects" or (profile.countStep and profile.mode~="catalog" and profile.mode~="spirit")
     or profile.mode=="undead" or profile.name=="Druid Grove"
 end
 
 local function catalogChooser(p)
-  return p.mode=="catalog" or p.mode=="fixed" or p.mode=="undead" or p.mode=="objects"
+  return p.mode=="catalog" or p.mode=="fixed" or p.mode=="familiar" or p.mode=="undead" or p.mode=="objects"
 end
 
 local function publish(cast, stage, role, rows, message)
@@ -267,13 +291,14 @@ local function publish(cast, stage, role, rows, message)
   DB.setValue(node,"showTemplates","number",cast.showTemplates and 1 or 0)
   DB.setValue(node,"slot","number",cast.slot)
   local baseSlot=cast.baseSlot or cast.profile.level
-  local skipSlotToggle=role=="caster" and canSkipSlot(cast)
-  local showSlots=not cast.noSlot and role=="caster" and (skipSlotToggle or QuickSummonRules.canScale(cast.profile)
+  local slotStage=stage=="setup" or stage=="pick" or stage=="movement"
+  local skipSlotToggle=slotStage and role=="caster" and canSkipSlot(cast)
+  local showSlots=slotStage and not cast.noSlot and role=="caster" and (skipSlotToggle or QuickSummonRules.canScale(cast.profile)
     or cast.slot~=baseSlot or (cast.available[baseSlot] or 0)==0 or cast.ritual or cast.baseSlot)
   DB.setValue(node,"skipSlotToggle","number",skipSlotToggle and 1 or 0)
   DB.setValue(node,"skipSlot","number",cast.skipSlot and 1 or 0)
   DB.setValue(node,"showSlots","number",showSlots and 1 or 0)
-  DB.setValue(node,"ritual","number",(role=="caster" and cast.ritual) and 1 or 0)
+  DB.setValue(node,"ritual","number",(slotStage and role=="caster" and cast.ritual) and 1 or 0)
   DB.setValue(node,"baseSlot","number",baseSlot)
   DB.setValue(node,"highestSlot","number",cast.highest)
   for level=baseSlot,cast.highest do
@@ -290,7 +315,7 @@ local function publish(cast, stage, role, rows, message)
     local item=DB.createChild(list,string.format("r%05d",i))
     DB.setValue(item,"index","number",i)
     DB.setValue(item,"display","string",row.name)
-    local kind=cast.stage=="pick" and cast.profile.mode=="fixed"
+    local kind=cast.stage=="pick" and (cast.profile.mode=="fixed" or cast.profile.mode=="familiar")
       and cast.profile.forms and cast.profile.forms[cast.option]
     DB.setValue(item,"creature","string",kind or row.creature or "-")
     DB.setValue(item,"rating","string",row.crLabel or "-")
@@ -335,7 +360,7 @@ local function casterStats(cast)
   local ability = mod(group.sStat)
   local atk = mod(group.sAtkStat or group.sStat)+(group.nAtkProf or 1)*pb+(group.nAtkMod or 0)
   local dc = 8+mod(group.sSaveDCStat or group.sStat)+(group.nSaveDCProf or 1)*pb+(group.nSaveDCMod or 0)
-  local spellStat=({minions="charisma",undying="charisma",faithful="wisdom",wild="wisdom",chain="charisma"})[cast.resource or ""]
+  local spellStat=cast.castingStat or ({minions="charisma",undying="charisma",faithful="wisdom",wild="wisdom",wild24="wisdom",chain="charisma",steed24="charisma",dragon24="charisma",fey24="wisdom",beast24="charisma",undead24="intelligence"})[cast.resource or ""]
   if spellStat then
     ability=mod(spellStat)
     atk,dc=ability+pb,8+ability+pb
@@ -523,7 +548,7 @@ local function buildRecord(cast,npc)
     DB.setValue(clone,"token","token","tokens/QuickSummon/Spiritual_Weapon.png")
     DB.setValue(clone,"hp","number",1)
     local atk,_,ability=casterStats(cast)
-    local dice=QuickSummonRules.spiritualWeaponDice(cast.slot)
+    local dice=QuickSummonRules.spiritualWeaponDice(cast.slot,p.edition)
     local damage=string.format("%dd8",dice)
     if ability~=0 then damage=damage..string.format("%+d",ability) end
     local average=math.max(1,math.floor(dice*4.5+ability))
@@ -539,9 +564,11 @@ local function buildRecord(cast,npc)
     DB.copyNode(source,clone)
   end
   DB.setValue(clone,"name","string",p.nameOverride or npc.name)
-  DB.setValue(clone,"version","string","Legacy")
+  DB.setValue(clone,"version","string",(npc.modernStat or (npc.edition or p.edition)=="2024") and "2024" or "Legacy")
   DB.setValue(clone,"locked","number",1)
-  if p.scales or p.statBonus then
+  if npc.modernStat then
+    QuickSummonModern.build(clone,cast,npc,casterStats(cast))
+  elseif p.scales or p.statBonus then
     local atk, dc, ability, pb=casterStats(cast)
     if p.scales then
       local slot=cast.slot
@@ -573,10 +600,13 @@ local function buildRecord(cast,npc)
     QuickSummonFeatures.improveUndead(clone,undeadLevel,ActorManager5E.getAbilityBonus(actorRecord(cast),"prf") or 0)
   end
   if npc.mapEntity then QuickSummonLegacy.mapRecord(clone,cast,npc) end
-  if p.unique=="familiar" or p.name=="Flock of Familiars" then
+  if p.mode=="familiar" or p.mode=="fixed" and p.unique=="familiar" or p.name=="Flock of Familiars" then
     QuickSummonLegacy.familiar(clone,cast)
   end
-  if p.mode=="fixed" and p.forms then DB.setValue(clone,"type","string",p.forms[cast.option]) end
+  if (p.mode=="fixed" or p.mode=="familiar") and p.forms then
+    DB.setValue(clone,"type","string",p.forms[cast.option])
+  end
+  if p.edition=="2024" then QuickSummonModern.modifyRecord(clone,cast,casterStats(cast)) end
   if p.fey then
     local typeName=p.name=="Conjure Animals" and "beast (also fey)" or "fey"
     DB.setValue(clone,"type","string",typeName)
@@ -631,7 +661,7 @@ local function addCombatant(cast,npc,source)
   CombatRecordManager.onRecordTypeEvent("npc",data)
   local node=data.nodeCT
   if not node then DB.deleteNode(record); return end
-  if npc.classCompanion or p.feature=="rangerbeast" then
+  if npc.classCompanion or npc.modernStat or p.feature=="rangerbeast" then
     DB.setValue(node,"hptotal","number",DB.getValue(record,"hp",0))
   end
   DB.setValue(node,"qs_record","string",DB.getPath(record))
@@ -640,6 +670,15 @@ local function addCombatant(cast,npc,source)
   DB.setValue(node,"qs_unique","string",p.unique or "")
   DB.setValue(node,"qs_cast","string",cast.id)
   DB.setValue(node,"qs_spell","string",p.name)
+  if p.edition=="2024" then
+    DB.setValue(node,"qs_edition","string","2024")
+    DB.setValue(node,"qs_long_rest","number",p.longRest and 1 or 0)
+    if cast.omen and not p.concentration then DB.setValue(node,"qs_omen","number",1) end
+    local zero=p.mode=="modernstat" and not p.feature or p.mode=="familiar" or p.mode=="objects" or p.feature=="cannon"
+    DB.setValue(node,"qs_disappear_zero","number",zero and 1 or 0)
+    local death=p.name=="Find Steed" or p.name=="Battle Familiar" or p.feature=="primal" or p.feature=="defender"
+    DB.setValue(node,"qs_owner_death","number",death and 1 or 0)
+  end
   DB.setValue(node,"qs_power","string",cast.power and DB.getPath(cast.power) or "")
   DB.setValue(node,"qs_cast_init","number",cast.durationInit or 0)
   DB.setValue(node,"qs_expire_end","number",p.expireEnd and 1 or 0)
@@ -650,7 +689,7 @@ local function addCombatant(cast,npc,source)
     DB.setValue(node,field,"string",DB.getValue(record,field,""))
   end
   DB.setValue(node,"locked","number",1)
-  if p.scales then syncSummonActions(node) end
+  if p.scales or npc.modernStat then syncSummonActions(node) end
   DB.setValue(node,"qs_break_hostile","number",p.breaksHostile and 1 or 0)
   DB.setValue(node,"qs_manual_expiration","number",p.manualExpiration and 1 or 0)
   DB.setValue(node,"tokenvis","number",1)
@@ -663,9 +702,10 @@ local function addCombatant(cast,npc,source)
     EffectManager.addEffectByTable(node,{sName="Familiar",nDuration=0,bSkipAnnounce=true})
   end
   if not npc.weapon and QuickSummonFeatures.school(cast.power,p)=="conjuration"
-      and QuickSummonFeatures.classLevel(cast.character,"wizard","durable summons")>=14 then
+      and QuickSummonFeatures.classLevel and QuickSummonFeatures.classLevel(cast.character,"wizard","durable summons","2014")>=14 then
     DB.setValue(node,"hptemp","number",math.max(30,DB.getValue(node,"hptemp",0)))
   end
+  if p.edition=="2024" then QuickSummonModern.modifyCombatant(node,cast,npc) end
   local user=owner(cast.character)
   if user~="" and faction=="friend" and OptionsManager.isOption(autoAssignOption,"on") then
     DB.setValue(node,"qs_assigned_user","string",user)
@@ -683,6 +723,9 @@ local function addCombatant(cast,npc,source)
 end
 
 local function spend(cast)
+  if cast.freeResource then return QuickSummonLegacy.spendFree(cast,cast.freeResource) end
+  if cast.useWild then return QuickSummonLegacy.spendWild(cast.character,true) end
+  if cast.sorcery then return QuickSummonModern.spendSorcery(cast.character,cast.sorcery) end
   if cast.resource=="wild" or cast.profile.feature=="wildfire" then return QuickSummonLegacy.spendWild(cast.character) end
   if cast.resource=="chain" then return true end
   if cast.resource=="minions" then
@@ -702,7 +745,7 @@ local function resolve(cast, selected)
     return
   end
   for _,npc in ipairs(selected) do
-    local canGenerate=npc.weapon or npc.companion or npc.mapEntity or (npc.classCompanion and not npc.key)
+    local canGenerate=npc.weapon or npc.companion or npc.mapEntity or (npc.modernStat or npc.classCompanion) and not npc.key
     if not canGenerate and not DB.findNode(npc.key) then
       say("A selected module record is no longer loaded. Cast cancelled.",cast)
       finish(cast)
@@ -710,9 +753,30 @@ local function resolve(cast, selected)
     end
   end
   local prior=uniqueRecords(cast,p.unique)
+  if p.name=="Summon Beast" and p.edition=="2024" then
+    for _,node in pairs(CombatManager.getCombatantNodes()) do
+      if DB.getValue(node,"qs_omen",0)==1 and DB.getValue(node,"qs_owner","")==DB.getPath(cast.character) then
+        prior[#prior+1]=node
+      end
+    end
+  end
+  if p.name=="Battle Familiar" then
+    for _,node in ipairs(prior) do
+      if DB.getValue(node,"qs_spell","")~="Battle Familiar" then
+        say("Battle Familiar empowers an existing familiar. Apply that change to the existing familiar manually.",cast)
+        finish(cast)
+        return
+      end
+    end
+  end
+  if p.edition=="2024" and p.name=="Find Steed" and #prior>0 then
+    say("The caster already has an active steed. Dismiss it first.",cast)
+    finish(cast)
+    return
+  end
   if p.feature=="cannon" or p.feature=="echo" then
     local double=p.feature=="cannon" and 15 or 18
-    local cap=QuickSummonFeatures.classLevel(cast.character,p.class,QuickSummonRules.normalize(p.name))>=double and 2 or 1
+    local cap=QuickSummonFeatures.classLevel(cast.character,p.class,QuickSummonRules.normalize(p.name),p.edition)>=double and 2 or 1
     if #prior>=cap then
       if p.feature=="cannon" or cap==2 then
         say("Dismiss an existing "..p.name.." first.",cast)
@@ -737,6 +801,14 @@ local function resolve(cast, selected)
     finish(cast)
     return
   end
+  if cast.split then
+    if not QuickSummonLegacy.freeAvailable(cast,"split24") or cast.skipSlot or cast.slot==0 then
+      say("Splintered Summons requires a spell slot and an available use.",cast)
+      finish(cast)
+      return
+    end
+    selected={selected[1],selected[1]}
+  end
   local added={}
   local function rollback(message)
     for _,node in ipairs(added) do CombatManager.deleteCombatant(node) end
@@ -755,24 +827,31 @@ local function resolve(cast, selected)
     rollback("The selected resource is no longer available.")
     return
   end
+  if cast.split then QuickSummonLegacy.spendFree(cast,"split24") end
   local effect
   if p.concentration then
     QuickSummonUnsummon.withReason("Started another concentration spell",
       ActionSave.expireConcentrationEffects,ActorManager.resolveActor(source))
     effect=EffectManager.addEffectByTable(source,{
-      sName=p.name.." (C)", nDuration=p.concentration, sUnits="minute", nInit=cast.durationInit or 0, bSkipAnnounce=true,
+      sName=p.name.." (C)"..(cast.dragonResist and "; RESIST: "..cast.dragonResist or ""), nDuration=p.concentration, sUnits="minute", nInit=(cast.durationInit or 0)-(p.expireEnd and 0.1 or 0), bSkipAnnounce=true,
     })
   end
   if effect then
     DB.setValue(effect,"qs_concentration_cast","string",cast.id)
     DB.setValue(effect,"qs_power","string",DB.getPath(cast.power))
-    DB.setValue(effect,"qs_school","string",QuickSummonFeatures.school(cast.power,p) or "")
+    DB.setValue(effect,"qs_school","string",(cast.schoolOverride or QuickSummonFeatures.school(cast.power,p)) or "")
   end
   if effect and not p.keepOnEnd then
     local duration=DB.getPath(effect)
     for _,node in ipairs(added) do DB.setValue(node,"qs_duration","string",duration) end
   elseif not effect and p.concentration then
     say(p.name..": track duration manually.",cast)
+  elseif cast.dragonResist and source then
+    local resistance=EffectManager.addEffectByTable(source,{
+      sName="Summon Dragon; RESIST: "..cast.dragonResist, nDuration=p.minutes or 1,
+      sUnits="minute", nInit=cast.durationInit or 0, bSkipAnnounce=true,
+    })
+    if resistance then DB.setValue(added[1],"qs_owner_resist","string",DB.getPath(resistance)) end
   end
   if not p.keepOnEnd then
     for _,node in ipairs(added) do
@@ -782,7 +861,7 @@ local function resolve(cast, selected)
   if #prior>0 then
     QuickSummonUnsummon.batch(function()
       for _,node in ipairs(prior) do
-        if p.feature then CombatManager.deleteCombatant(node)
+        if p.feature and p.edition~="2024" then CombatManager.deleteCombatant(node)
         else QuickSummonUnsummon.dismiss(node,"Replaced by a new casting") end
       end
     end)
@@ -802,8 +881,11 @@ local function resolve(cast, selected)
     finish(cast)
     return
   end
-  if not cast.resource then PowerManager5E.setSpellUpcast(cast.power,cast.slot==0 and -1 or cast.slot-p.level) end
-  local slotMessage=cast.skipSlot and string.format("Cast at level %d. No spell slot spent.",cast.slot)
+  if not cast.resource then PowerManager5E.setSpellUpcast(cast.power,cast.slot==0 and -1 or QuickSummonModern.effectiveSlot(cast)-p.level) end
+  local slotMessage=cast.freeResource and "Used a free casting."
+    or cast.useWild and "Used Wild Shape."
+    or cast.sorcery and "Expended "..cast.sorcery.." Sorcery Points."
+    or cast.skipSlot and string.format("Cast at level %d. No spell slot spent.",cast.slot)
     or cast.noSlot and "Used the class feature."
     or cast.slot==0 and "Cast as a ritual. No spell slot spent."
     or string.format("Level %d spell slot automatically expended.",cast.slot)
@@ -814,14 +896,24 @@ end
 
 local function pickStage(cast,force)
   local p=cast.profile
-  local effective=cast.slot>0 and cast.slot or p.level
+  local effective=QuickSummonModern.effectiveSlot(cast)
   cast.quantity,cast.cap,cast.budget=QuickSummonRules.options(p,effective,cast.option,cast.die,
     #uniqueRecords(cast,"familiar")>0)
   if p.mode=="undead" then cast.quantity=effective-3 end
   if p.name=="Animate Dead" and QuickSummonFeatures.undeadLevel(cast.character)>0 then
     cast.quantity=cast.quantity+1
   end
-  if p.mode=="objects" then cast.quantity=cast.budget end
+  if p.mode=="objects" then
+    if p.edition=="2024" then
+      local _,_,ability=casterStats(cast)
+      cast.budget=math.max(0,ability)
+    end
+    cast.quantity=cast.budget
+    if cast.quantity==0 then
+      publish(cast,"pick","caster",{},"Animate Objects requires a positive spellcasting ability modifier.")
+      return
+    end
+  end
   local candidates=getCandidates(cast)
   local rows={}
   for _,row in ipairs(candidates) do
@@ -840,6 +932,7 @@ local function pickStage(cast,force)
       and (p.chooser=="gm" or not canSkipSlot(cast)) then
     local selection={}
     for _=1,cast.quantity do selection[#selection+1]=rows[1] end
+    if p.edition=="2024" and QuickSummonModern.details(cast,selection,publish) then return end
     resolve(cast,selection)
     return
   end
@@ -862,6 +955,14 @@ end
 local function setupStage(cast,force)
   local p, rows = cast.profile,{}
   cast.option=cast.option or 1
+  if cast.pendingChoice then
+    local choices=QuickSummonModern.choices(cast)
+    if #choices>1 then publish(cast,"casting","caster",choices,"Choose how to cast."); return end
+    if #choices==0 then say("The feature has no available uses.",cast); finish(cast); return end
+    if choices[1] then QuickSummonModern.selectChoice(cast,choices[1]) end
+    cast.pendingChoice=false
+    slotData(cast)
+  end
   if cast.familiarMovementPending then
     publish(cast,"movement","caster",{{name="Fly 40 ft."},{name="Swim 40 ft."}},"Choose the familiar’s movement.")
     return
@@ -873,7 +974,8 @@ local function setupStage(cast,force)
       rows[index]={name=count.." creatures",creature=p.creature,crLabel="≤ "..QuickSummonRules.crText(cap)}
     end
   elseif p.mode~="spirit" and p.mode~="classcompanion" then
-    for index,form in ipairs(p.forms or {}) do rows[index]={name=form} end
+    local options=p.mode=="modernstat" and p.types or (p.mode~="modernstat" and p.forms or nil)
+    for index,form in ipairs(options or {}) do rows[index]={name=form} end
   end
   local slots=0
   for _,count in pairs(cast.available) do if count>0 then slots=slots+1 end end
@@ -903,18 +1005,32 @@ local function begin(character,node,host)
   cast.durationInit=active and DB.getValue(active,"initresult",0) or 0
   cast.ritual=DB.getValue(node,"ritual",0)==1
   cast.resource=p.resource
-  cast.chain=(p.unique=="familiar" or cast.resource=="chain") and QuickSummonFeatures.classLevel(character,"warlock","pact of the chain")>=3
-  cast.familiarMovementPending=cast.chain and QuickSummonFeatures.hasFeature(character,"investment of the chain master")
+  local edition=p.edition or "2014"
+  cast.chain=(p.unique=="familiar" or cast.resource=="chain") and QuickSummonFeatures.classLevel(character,"warlock","pact of the chain",edition)>=(p.edition=="2024" and 1 or 3)
+  cast.familiarMovementPending=cast.chain and QuickSummonFeatures.hasFeature(character,"investment of the chain master",edition)
   local requirement
   if p.resource or p.feature then requirement=QuickSummonRules.normalize(DB.getValue(node,"name","")) end
   if p.feature=="rangerbeast" or p.feature=="primal" then requirement=nil end
-  if p.class and QuickSummonFeatures.classLevel(character,p.class,requirement)<p.minimum then
+  if p.edition=="2024" and p.resource then
+    cast.profile=QuickSummonRules.variant(QuickSummonRules.match(p.name,nil,p.edition),cast.resource)
+    cast.alias=true
+  end
+  if p.class and QuickSummonFeatures.classLevel(character,p.class,requirement,p.edition)<p.minimum then
     say(DB.getValue(node,"name","").." requires "..p.class.." level "..p.minimum..".",cast)
     return
   end
   cast.die=p.randomGroups and math.random(6)
   casts[path]=cast
-  if cast.resource then
+  if p.edition=="2024" and not p.feature then
+    QuickSummonModern.prepare(cast)
+    p=cast.profile
+    if cast.resource=="chain" then cast.slot,cast.noSlot=p.level,true end
+  elseif p.edition=="2024" and p.mode=="modernstat" then
+    cast.slot,cast.noSlot=0,true
+    if p.feature=="primal" and not QuickSummonLegacy.freeAvailable(cast) then
+      say(p.name.." has no uses left.",cast); finish(cast); return
+    end
+  elseif cast.resource then
     local available=cast.resource~="wild" or QuickSummonLegacy.wildAvailable(character)
     if not available or not QuickSummonLegacy.freeAvailable(cast) then
       say("The feature has no available uses.",cast); finish(cast); return
@@ -992,7 +1108,7 @@ end
 
 local function endCast(character,power,cast)
   if not power or DB.getPath(DB.getChild(power,"..."))~=DB.getPath(character)
-      or not profile(power) or cast=="" or DB.getValue(power,"qs_endcast","")~=cast then return end
+      or cast=="" or DB.getValue(power,"qs_endcast","")~=cast then return end
   local mode=DB.getValue(power,"qs_endmode","")
   local p=profile(power)
   if mode=="dismiss" and p and p.mapEntity then
@@ -1071,7 +1187,7 @@ local function dispatch(character,command,host)
   end
   slotData(cast)
   local requested=tonumber(fields[4])
-  if op=="skipSlot" and cast.role=="caster" and canSkipSlot(cast) then
+  if op=="skipSlot" and cast.stage~="casting" and cast.stage~="details" and cast.role=="caster" and canSkipSlot(cast) then
     cast.skipSlot=fields[5]=="1"
     if cast.slot==0 then cast.slot=nil end
     slotData(cast)
@@ -1082,7 +1198,7 @@ local function dispatch(character,command,host)
     if cast.stage=="setup" then setupStage(cast,true) else pickStage(cast,true) end
     return
   end
-  if op=="slot" and cast.role=="caster" and not cast.noSlot then
+  if op=="slot" and cast.stage~="casting" and cast.stage~="details" and cast.role=="caster" and not cast.noSlot then
     if requested==0 and cast.ritual then
       cast.slot,cast.skipSlot=0,false
       slotData(cast)
@@ -1098,12 +1214,28 @@ local function dispatch(character,command,host)
     return
   end
   if op=="refresh" then
-    if cast.stage=="movement" then
+    if cast.stage=="movement" or cast.stage=="casting" or cast.stage=="details" then
       publish(cast,cast.stage,cast.role,cast.rows,"Select an option.")
     elseif cast.stage=="setup" then setupStage(cast,true) else pickStage(cast,true) end
     return
   end
   if op~="submit" then return end
+  if cast.stage=="casting" then
+    local row=cast.rows[tonumber(fields[5]) or 0]
+    if not row then return end
+    QuickSummonModern.selectChoice(cast,row)
+    cast.pendingChoice=false
+    slotData(cast)
+    setupStage(cast)
+    return
+  end
+  if cast.stage=="details" then
+    local row=cast.rows[tonumber(fields[5]) or 0]
+    if not row then return end
+    cast[row.attribute]=row.value
+    if not QuickSummonModern.details(cast,cast.selected,publish) then resolve(cast,cast.selected) end
+    return
+  end
   if not cast.noSlot and (cast.slot~=0 or not cast.ritual) and (cast.available[cast.slot] or 0)<=0 then
     publish(cast,cast.stage,cast.role,cast.rows,"No available slot selected. Choose a slot or cancel.")
     return
@@ -1128,6 +1260,7 @@ local function dispatch(character,command,host)
       publish(cast,"pick",cast.role,cast.rows,"Selection is outside the spell's count, size or type limits.")
       return
     end
+    if cast.profile.edition=="2024" and QuickSummonModern.details(cast,rows,publish) then return end
     resolve(cast,rows)
   end
 end
@@ -1339,6 +1472,8 @@ local function onCombatantDeleted(node)
   if saved and (DB.getValue(node,"qs_map_entity","")~="" or DB.getValue(node,"qs_chainsense",0)==1) then
     DB.setValue(saved,"qs_controls","number",DB.getValue(saved,"qs_controls",0)+1)
   end
+  local resistance=DB.findNode(DB.getValue(node,"qs_owner_resist",""))
+  if resistance then DB.deleteNode(resistance) end
   local clone=DB.findNode(DB.getValue(node,"qs_record",""))
   if DB.getValue(node,"qs_companion_owner_effect","")~="" then QuickSummonCompanions.clearOwnerEffect(node) end
   if clone then DB.deleteNode(clone) end
@@ -1398,7 +1533,8 @@ function onTabletopInit()
       if not power and character and summon~="" then
         for _,entry in ipairs(DB.getChildList(character,"powers")) do
           local candidate=profile(entry)
-          if candidate and QuickSummonRules.normalize(candidate.name)==summon then
+          if candidate and (candidate.edition or "2014")==DB.getValue(node,"qs_edition","2014")
+              and QuickSummonRules.normalize(candidate.name)==summon then
             power=entry
             DB.setValue(node,"qs_power","string",DB.getPath(power))
             break
@@ -1410,7 +1546,9 @@ function onTabletopInit()
       if p and (concentration or p.dismiss) then
         if concentration then
           DB.setValue(concentration,"qs_power","string",DB.getPath(power))
+          if DB.getValue(concentration,"qs_school","")=="" then
           DB.setValue(concentration,"qs_school","string",QuickSummonFeatures.school(power,p) or "")
+        end
         end
         DB.setValue(power,"qs_endmode","string",concentration and "concentration" or "dismiss")
         DB.setValue(power,"qs_endcast","string",cast)

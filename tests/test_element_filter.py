@@ -5,6 +5,7 @@ from lua_runtime import run
 root = Path(__file__).resolve().parents[1]
 source = b""
 for name, path in [("QuickSummonRules", "scripts/rules.lua"),
+                   ("QuickSummonModern", "scripts/modern.lua"),
                    ("QuickSummon", "scripts/manager.lua")]:
     source += (f"{name}={{}}\nsetfenv(assert(loadstring([====[".encode()
                + (root / path).read_bytes()

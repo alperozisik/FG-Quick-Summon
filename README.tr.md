@@ -2,7 +2,7 @@
 
 <img src="art/branding/quick_summon.png" alt="Quick Summon" width="112" />
 
-**Quick Summon**, Fantasy Grounds Unity’de **D&D 5E 2014** için ücretsiz bir eklenti. Uygun NPC’yi aramak, değerlerini hesaplamak ve Combat Tracker’ı hazırlamak karmaşık bir çağırmada on dakikayı aşabilir. Quick Summon bu hazırlığı karakter kağıdından birkaç saniyede tamamlar. Gereken seçimler sırayla oyuncunun ve GM’in önüne gelir.
+**Quick Summon**, Fantasy Grounds Unity’de **D&D 5E 2014** ve **D&D 5.5E 2024** için ücretsiz bir eklenti. Uygun NPC’yi aramak, değerlerini hesaplamak ve Combat Tracker’ı hazırlamak karmaşık bir çağırmada on dakikayı aşabilir. Quick Summon bu hazırlığı karakter kağıdından birkaç saniyede tamamlar. Gereken seçimler sırayla oyuncunun ve GM’in önüne gelir.
 
 | 1 · Aksiyonu bul | 2 · Combat modunda kullan | 3 · Seçimleri yap | 4 · Hazır NPC’yi kullan | 5 · Ne zaman gideceğine karar ver |
 | :---: | :---: | :---: | :---: | :---: |
@@ -17,7 +17,7 @@
 2. Aynı sürümdeki PNG token dosyalarını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy.
 3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
 
-Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.1.30 loaded.** mesajı görünür. Bu sürüm **D&D 5E 2014** kurallarını destekler. **D&D 5.5E 2024** büyü otomasyonu kapsam dışındadır.
+Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.0 loaded.** mesajı görünür. Aynı paket iki kural sürümünü de destekler.
 
 ## Uyumlu eklentiler
 
@@ -44,7 +44,7 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 
 **Show Templates**, adı **(Template)** içeren uygun NPC kayıtlarını gösterir. Her summon için başlangıçta kapalıdır. Rastgele seçim yalnızca görünen seçenekleri kullanır.
 
-### Oyun içi örnek · Conjure Elemental
+### Oyun içi örnek · Conjure Elemental (2014)
 
 **1. Oyuncu büyü seviyesini ve elementi seçer.** **Combat** modunda Conjure Elemental satırından **Cast** düğmesine bas. Bu örnekte oyuncu **Air** ve **6th level** seçiyor, **Do not expend a spell slot** kutusunu işaretliyor. **Confirm** ile yaratık seçimi GM’e geçiyor.
 
@@ -130,7 +130,27 @@ Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olma
 - Kalıcı yaratıklar, familiar ve steed süre sayacı almaz. Gate kapanınca getirilen yaratık kalır. Animate Dead/Create Undead kontrol süresi, yaratığın ömründen ayrıdır. Druid Grove koruyucularında olağan 24 saat kullanılır; kalıcı grove ayrı yönetilir.
 - Kampanya açılırken mevcut summon sayfaları kilitlenir ve Spiritual Weapon’ın eksik Incapacitated efekti tamamlanır. Eski süre efekti bulunan summon’lara, kalan tur sayısı korunarak yeni sayaç eklenir.
 
-[36 büyünün tam listesi ve kapsam](README.md#supported-spells). Kontrolü yenileme, konum, arazi, özel kontrol zarları ve Counterspell masada yönetilir. 2024 kural seti için ayrı otomasyon gerekir.
+[2014 büyü listesi ve kapsam](README.md#dd-5e-2014-spells). Kontrolü yenileme, konum, arazi, özel kontrol zarları ve Counterspell masada yönetilir.
+
+## D&D 5.5E 2024
+
+Quick Summon aksiyonun veya kaynak kaydının sürümünü kullanır. Kaynak belirtilmemişse kampanyanın **Game Version** ayarını esas alır. 2014 ek kitapları 2024 kampanyasında kendi profilleriyle kullanılabilir. Aynı isim iki baskıda varsa 2024 akışı güncel NPC’yi tercih eder. Katalogdan seçilen NPC’ler için ilgili modülü yükle. Yerleşik şablonlar, eşleşen bir modülde resim varsa onu kullanır. [Fantasy Grounds D&D Library](https://www.fantasygrounds.com/library/dnd5e/)
+
+| 2024 akışı | Quick Summon’un hazırladığı |
+| --- | --- |
+| Summon Aberration, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend ve Undead | Form, slot, saldırı bonusu, save DC, ölçeklenen AC ve HP, aksiyonlar ve konsantrasyon. Summon Dragon’da nefes hasarı ve caster direnci ayrı seçilir. |
+| Giant Insect, Summon Dinosaur ve Summon Plant | Form ve slota göre NPC değerleri, hareket ve aksiyonlar. |
+| Find Familiar, Find Steed ve Battle Familiar | CR 0 Beast seçenekleri ve sınıfa özel familiar’lar, üç Otherworldly Steed türü ve üç Battle Familiar formu. Battle Familiar mevcut familiar’ı dönüştürecekse o işlem masada yönetilir. |
+| Animate Dead, Create Undead, Animate Objects, Planar Ally, Gate ve Phantom Steed | Sürüme uygun NPC seçimi. Animate Objects, caster modifier’ına göre boyut bütçesi hesaplar. Upcast Slam hasarını artırır. Gate, adı belirtilmiş yaratık kullanımı içindir. |
+| Spiritual Weapon | Caster ile aynı turda kullanılan token, konsantrasyon ve 2. seviyenin üzerindeki her slot için +1d8. |
+| Homunculus Servant | Eberron büyüsü slotla ölçeklenir ve ritüel yapılabilir. Tasha infusion’ı kendi profilini kullanır. |
+
+- **PHB sınıf seçenekleri.** Wild Companion için Wild Shape veya slot seçilir. Familiar, caster long rest yaptığında gider. Pact of the Chain yeni familiar seçeneklerini açar. Primal Companion’da Wisdom, AC ve hasarı belirler. Faithful Steed, Fey Reinforcements, Dragon Companion, Phantasmal Creatures ve Create Thrall kullandıkları kaynağı, ek HP’yi, büyü okulunu ve süreyi gerektiğinde ayarlar.
+- **Arcana Unleashed.** Focused Conjuration, hasardan kaynaklanan konsantrasyon zarını engeller. Durable Summons geçici HP ve direnç ekler. Splintered Summons ortak konsantrasyonla iki yarım HP’li summon oluşturur. Slotla yeniden kullanım masada takip edilir. Necromancer için Undead Familiar seçenekleri, Undead Thralls cast seçenekleri ve oluşturulan undead’in HP hesabı uygulanır. Spellbook ve duruma bağlı hasar etkileri masada yönetilir. Familiar feat’leri ek direnç ve ücretsiz cast seçenekleri getirir.
+- **Eberron.** Steel Defender’ın AC, HP, Rend ve Repair hesabı ve tur sırası güncel kuralları kullanır. 2024 Eldritch Cannon Protector, caster’ın seçtiği hedeflere geçici HP verir. İnşa, canlandırma, tamir ve patlatma kararları masada yönetilir.
+- **Ravenloft.** Beasts of Ill Omen, 3 Sorcery Point ve isteğe bağlı konsantrasyonsuz kısa süreyle Summon Beast yapar. Takip için Actions altında kullanımı sayılan **Sorcery Points** veya **Font of Magic** gerekir. NPC, yakındaki düşmanlara uygulanan save kuralını gösterir.
+
+2024 **Conjure Animals, Conjure Celestial, Conjure Elemental, Conjure Fey, Conjure Minor Elementals ve Conjure Woodland Beings** büyü efektleri için FG’nin normal cast akışını kullanır. Simulacrum, Finger of Death ve Negative Energy Flood Quick Summon kapsamı dışındadır.
 
 ## Icons Preview
 
