@@ -21,6 +21,8 @@
 
 ### Fantasy Grounds Forge
 
+**Forge durumu.** Mağaza sayfası onay bekliyor. Forge kurulumu açılana kadar aşağıdaki [GitHub kurulumunu](#githubdan-elle-kurulum) kullan.
+
 1. Ücretsiz eklentiyi, Fantasy Grounds başlatıcısında kullandığın hesabına ekle. [Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
 2. Fantasy Grounds başlatıcısında **Update** çalıştır. Eklenti ve **Quick Summon Tokens** modülü birlikte kurulur. [Fantasy Grounds başlatıcı kılavuzu](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
 3. 5E kampanyanın **Extensions** listesinde **Quick Summon**’ı etkinleştir.
@@ -218,7 +220,7 @@ Chat ikonları 40 × 40 px, seçim penceresi ikonları 96 × 96 px.
 
 ### NPCs
 
-Bunlar Quick Summon ile gelen varsayılan harita tokenları. Tam dosya adları [token tablosunda](#i̇steğe-bağlı-harita-tokenı-değişiklikleri) yer alır.
+Bunlar Quick Summon ile gelen varsayılan harita tokenları. Tam dosya adları [token tablosunda](#map-token-overrides) yer alır.
 
 | Spiritual Weapon | Steel Defender | Eldritch Cannon | Tentacle of the Deeps | Wildfire Spirit |
 | :---: | :---: | :---: | :---: | :---: |
