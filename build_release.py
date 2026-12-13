@@ -1,9 +1,8 @@
-"""Build the Fantasy Grounds package and matching token from tracked project files."""
+"""Build the Fantasy Grounds extension and token module from project files."""
 
 from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
-from shutil import copyfile
 from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo
 
@@ -42,48 +41,72 @@ def validate_manifest(files, expected_tag):
     return version
 
 
-def build(output, expected_tag):
-    files = runtime_files()
-    version = validate_manifest(files, expected_tag)
-    output.mkdir(parents=True, exist_ok=True)
-    extension = output / "QuickSummon.ext"
-    staged = extension.with_suffix(".ext.tmp")
+def write_archive(path, entries):
+    staged = path.with_suffix(path.suffix + ".tmp")
     try:
         with ZipFile(staged, "w") as archive:
-            for name in files:
-                archive_name = "LICENSE.txt" if name == "LICENSE" else name
-                info = ZipInfo(archive_name)
+            for name, data in entries:
+                info = ZipInfo(name)
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
-                data = (ROOT / name).read_bytes()
-                if name == "LICENSE" or Path(name).suffix in {".lua", ".xml"}:
-                    data = data.replace(b"\r\n", b"\n")
                 archive.writestr(info, data)
         with ZipFile(staged) as archive:
             failure = archive.testzip()
             if failure:
                 raise RuntimeError(f"Invalid archive entry: {failure}")
-        staged.replace(extension)
+        staged.replace(path)
     finally:
         staged.unlink(missing_ok=True)
 
-    token_files = [
-        ("spiritual_weapon.png", "Spiritual_Weapon.png"),
-        ("steel_defender.png", "Steel_Defender.png"),
-        ("eldritch_cannon.png", "Eldritch_Cannon.png"),
-        ("tentacle_of_the_deeps.png", "Tentacle_of_the_Deeps.png"),
-        ("wildfire_spirit.png", "Wildfire_Spirit.png"),
-    ]
-    token_files.extend((f"drake_{essence.lower()}.png", f"Drake_{essence}.png")
-                       for essence in ("Acid", "Cold", "Fire", "Lightning", "Poison"))
-    tokens = []
-    for source, name in token_files:
-        token = output / name
-        copyfile(ROOT / "art" / source, token)
-        tokens.append(token)
+
+def extension_entries(files):
+    for name in files:
+        archive_name = "LICENSE.txt" if name == "LICENSE" else name
+        data = (ROOT / name).read_bytes()
+        if name == "LICENSE" or Path(name).suffix in {".lua", ".xml"}:
+            data = data.replace(b"\r\n", b"\n")
+        yield archive_name, data
+
+
+def token_entries():
+    module = ElementTree.Element("root", version="4.1")
+    ElementTree.SubElement(module, "name").text = "Quick Summon Tokens"
+    ElementTree.SubElement(module, "ruleset").text = "5E"
+    ElementTree.SubElement(module, "author").text = "Quick Summon"
+    yield "definition.xml", ElementTree.tostring(module, encoding="utf-8", xml_declaration=True)
+    yield "thumbnail.png", (ROOT / "art" / "branding" / "quick_summon.png").read_bytes()
+    names = (
+        "Spiritual_Weapon.png",
+        "Steel_Defender.png",
+        "Eldritch_Cannon.png",
+        "Tentacle_of_the_Deeps.png",
+        "Wildfire_Spirit.png",
+        "Drake_Acid.png",
+        "Drake_Cold.png",
+        "Drake_Fire.png",
+        "Drake_Lightning.png",
+        "Drake_Poison.png",
+    )
+    for name in names:
+        yield f"tokens/QuickSummon/{name}", (ROOT / "art" / name.lower()).read_bytes()
+
+
+def build(output, expected_tag):
+    files = runtime_files()
+    version = validate_manifest(files, expected_tag)
+    output.mkdir(parents=True, exist_ok=True)
+    extension = output / "QuickSummon.ext"
+    token_module = output / "QuickSummonTokens.mod"
+    installer = output / "QuickSummon.zip"
+    write_archive(extension, extension_entries(files))
+    write_archive(token_module, token_entries())
+    write_archive(installer, (
+        (f"extensions/{extension.name}", extension.read_bytes()),
+        (f"modules/{token_module.name}", token_module.read_bytes()),
+    ))
     checksums = "".join(
         f"{sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n"
-        for asset in (extension, *tokens)
+        for asset in (extension, token_module, installer)
     )
     (output / "SHA256SUMS.txt").write_bytes(checksums.encode("ascii"))
     print(f"Built Quick Summon {version} in {output}")

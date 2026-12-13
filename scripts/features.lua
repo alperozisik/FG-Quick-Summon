@@ -165,9 +165,6 @@ function companion(node, cast, atk, pb)
     local deflect="The defender imposes disadvantage on an attack against someone else by a creature it sees within 5 feet."
     if level>=15 then deflect=deflect..string.format(" The attacker takes %d (1d4 %+d) force damage.",math.max(0,2+intelligence),intelligence) end
     action("reactions","Deflect Attack",deflect)
-    if not Interface.isToken(DB.getValue(node,"token","")) then
-      local picture=DB.getValue(node,"picture","")
-      value("token","token",Interface.isToken(picture) and picture or "tokens/QuickSummon/Steel_Defender.png")
-    end
+    QuickSummonTokens.setDefender(node)
   end
 end

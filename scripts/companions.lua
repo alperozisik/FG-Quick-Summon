@@ -162,8 +162,11 @@ local function buildDrake(node,form,level,pb)
   action(node,"actions","Bite",desc)
   action(node,"traits","Draconic Essence","The drake is immune to "..damage.." damage. Infused Strikes deals "..damage.." damage.")
   action(node,"reactions","Infused Strikes","When another creature the drake can see within 30 feet hits with a weapon attack, the target takes 3 (1d6) additional "..damage.." damage.")
-  DB.setValue(node,"token","token","tokens/QuickSummon/Drake_"..form..".png")
-  DB.setValue(node,"picture","token","tokens/QuickSummon/Drake_"..form..".png")
+  local token=QuickSummonTokens.resolve("Drake_"..form..".png")
+  if token then
+    DB.setValue(node,"token","token",token)
+    DB.setValue(node,"picture","token",token)
+  end
 end
 
 local function addSummoningBurst(node,dc)
@@ -184,8 +187,11 @@ local function buildWildfire(node,level,pb,atk,dc)
   addSummoningBurst(node,dc)
   action(node,"actions","Fiery Teleportation",string.format(
     "The spirit and willing creatures within 5 feet of it teleport up to 15 feet to unoccupied spaces the druid can see. Each creature within 5 feet of the departure point must succeed on a DC %d Dexterity saving throw or take %d (1d6 + %d) fire damage.",dc,3+pb,pb))
-  DB.setValue(node,"token","token","tokens/QuickSummon/Wildfire_Spirit.png")
-  DB.setValue(node,"picture","token","tokens/QuickSummon/Wildfire_Spirit.png")
+  local token=QuickSummonTokens.resolve("Wildfire_Spirit.png")
+  if token then
+    DB.setValue(node,"token","token",token)
+    DB.setValue(node,"picture","token",token)
+  end
 end
 
 local function buildHomunculus(node,level,pb,atk,int)

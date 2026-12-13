@@ -165,7 +165,7 @@ function mapRecord(node,cast,row)
     size=row.name:match("^%w+")
     speed="15 ft., climb 15 ft."
     hp,ac=5*level,18
-    token="tokens/QuickSummon/Eldritch_Cannon.png"
+    token=QuickSummonTokens.resolve("Eldritch_Cannon.png")
     set(node,"damageimmunities","poison, psychic")
     set(node,"qs_cannon_type",row.name:match("^%w+ (.+)$"))
     set(node,"qs_cannon_level",level)
@@ -178,7 +178,7 @@ function mapRecord(node,cast,row)
   elseif p.feature=="tentacle" then
     size="Small"
     speed="20 ft."
-    token="tokens/QuickSummon/Tentacle_of_the_Deeps.png"
+    token=QuickSummonTokens.resolve("Tentacle_of_the_Deeps.png")
   end
   set(node,"size",size)
   set(node,"speed",speed)

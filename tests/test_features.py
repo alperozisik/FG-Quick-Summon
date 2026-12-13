@@ -7,6 +7,7 @@ from lua_runtime import run
 root = Path(__file__).resolve().parents[1]
 source = b""
 for name, filename in (
+    ("QuickSummonTokens", "tokens.lua"),
     ("QuickSummonRules", "rules.lua"),
     ("QuickSummonModern", "modern.lua"),
     ("QuickSummonFeatures", "features.lua"),
@@ -44,7 +45,14 @@ ActorManager5E={getAbilityBonus=function() return 3 end}
 EffectVarManager={getEffectVarFromNode=value}
 local effects={{nodeEffect={qs_school="conjuration"}}}
 ActionSave={getConcentrationEffects=function() return effects end}
-Interface={isToken=function(token) return token=="existing.png" end}
+local recognized={["existing.png"]=true}
+Interface={isToken=function(token) return recognized[token] end}
+local path="tokens/QuickSummon/Steel_Defender.png"
+local bundled=path.."@Quick Summon Tokens"
+recognized[bundled]=true
+assert(QuickSummonTokens.resolve("Steel_Defender.png")==bundled)
+recognized[path]=true
+assert(QuickSummonTokens.resolve("Steel_Defender.png")==path)
 local f=QuickSummonFeatures
 assert(f.focusedOnDamage(char))
 assert(f.classLevel(char,"wizard","durable summons")==14)
@@ -86,6 +94,11 @@ assert(defender.actions[1].desc:find("1d8 + 2",1,true))
 assert(defender.actions[2].desc:find("regains 2d8+2 hit points",1,true))
 assert(defender.reactions[1].name=="Deflect Attack")
 defender={token="existing.png"}
+recognized[path]=nil
+f.companion(defender,{character=char,profile=QuickSummonRules.match("Steel Defender")},5,2)
+assert(defender.token==bundled)
+defender={token="existing.png"}
+recognized[bundled]=nil
 f.companion(defender,{character=char,profile=QuickSummonRules.match("Steel Defender")},5,2)
 assert(defender.token=="existing.png")
 Session={IsHost=false}
@@ -131,6 +144,9 @@ assert(not legacy.spendFree(tentacleCast))
 assert(not rules.actionProfile("Limited Wish",0))
 assert(not rules.actionProfile("Arcane Abeyance",0))
 assert(not rules.actionProfile("Release Arcane Abeyance",0))
+recognized["tokens/QuickSummon/Drake_Lightning.png@Quick Summon Tokens"]=true
+recognized["tokens/QuickSummon/Eldritch_Cannon.png@Quick Summon Tokens"]=true
+recognized["tokens/QuickSummon/Tentacle_of_the_Deeps.png@Quick Summon Tokens"]=true
 local companions=QuickSummonCompanions
 assert(rules.match("Ranger's Companion").feature=="rangerbeast")
 assert(rules.match("Primal Companion").feature=="primal")
@@ -153,7 +169,7 @@ local drake={}
 companions.build(drake,{character=char,profile=drakeProfile},rows[4])
 assert(drake.hp==80 and drake.ac==17 and drake.size=="Large")
 assert(drake.speed:find("fly 40",1,true) and drake.damageimmunities=="lightning")
-assert(drake.token=="tokens/QuickSummon/Drake_Lightning.png")
+assert(drake.token=="tokens/QuickSummon/Drake_Lightning.png@Quick Summon Tokens")
 assert(drake.actions[1].desc:find("+6 to hit",1,true) and drake.actions[1].desc:find("(2d6) lightning",1,true))
 assert(drake.reactions[1].desc:find("lightning",1,true))
 local beasts=companions.candidates(rules.match("Primal Companion"),{})

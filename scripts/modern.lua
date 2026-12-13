@@ -422,9 +422,7 @@ function build(node,cast,row,atk,dc,ability,pb)
     a.action("Repair (3/Day)","The defender or a visible construct or object within 5 feet regains "..dice(2,8,ability).." hit points.")
     a.reaction("Deflect Attack","A creature the defender sees within 5 feet has disadvantage on an attack against someone else."..
       (level>=15 and " It takes "..dice(1,4,ability).." force damage." or ""))
-    if not Interface.isToken(DB.getValue(node,"token","")) then
-      DB.setValue(node,"token","token","tokens/QuickSummon/Steel_Defender.png")
-    end
+    QuickSummonTokens.setDefender(node)
   else
     if p.scales then
       local index=row.index

@@ -13,7 +13,7 @@
 
 ## Playtest durumu
 
-**v0.2.1 erken bir genel sürüm.** D&D 5E 2014’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E 2024 için otomatik testler çalıştırıldı. Canlı 2024 playtest’i henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
+**v0.2.2 erken bir genel sürüm.** D&D 5E 2014’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E 2024 için otomatik testler çalıştırıldı. Canlı 2024 playtest’i henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
 
 Çalışan ve sorun çıkaran senaryoları Fantasy Grounds forumundaki Quick Summon başlığında paylaşabilirsin. Eklenti ve FG sürümlerini, kural sürümünü, büyüyü veya özelliği ve kaynağını belirt. Sorun bildiriyorsan GM veya oyuncu tarafında ne yaptığını, ne beklediğini ve ne olduğunu da yaz. [Quick Summon forum başlığı](https://www.fantasygrounds.com/forums/showthread.php?88748)
 
@@ -22,20 +22,33 @@
 ### Fantasy Grounds Forge
 
 1. Ücretsiz eklentiyi, Fantasy Grounds başlatıcısında kullandığın hesabına ekle. [Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
-2. Fantasy Grounds başlatıcısında **Update** çalıştır. [Fantasy Grounds başlatıcı kılavuzu](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
+2. Fantasy Grounds başlatıcısında **Update** çalıştır. Eklenti ve **Quick Summon Tokens** modülü birlikte kurulur. [Fantasy Grounds başlatıcı kılavuzu](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
 3. 5E kampanyanın **Extensions** listesinde **Quick Summon**’ı etkinleştir.
 
 ### GitHub’dan elle kurulum
 
-`QuickSummon.ext` dosyasını indirip Fantasy Grounds veri klasöründeki `extensions/` klasörüne kopyala. Ardından kampanyanda **Quick Summon**’ı etkinleştir. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+`QuickSummon.zip` dosyasını indir ve doğrudan Fantasy Grounds veri klasörüne aç. ZIP, `QuickSummon.ext` dosyasını `extensions/`, `QuickSummonTokens.mod` dosyasını `modules/` klasörüne yerleştirir. Ardından kampanyanda **Quick Summon**’ı etkinleştir. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
 
-### Özel harita tokenları
+Kampanyanın **Game Version** ayarını seç ve kullanacağın NPC kaynak modüllerini GM tarafında yükle. Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.2 loaded.** mesajı görünür.
 
-Her iki kurulumda da özel harita tokenlarını kullanmak için aynı sürümün on PNG dosyasını GitHub’dan indirip Fantasy Grounds veri klasöründeki `tokens/QuickSummon/` klasörüne kopyala. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+### İsteğe bağlı harita tokenı değişiklikleri
 
-Kampanyanın **Game Version** ayarını seç ve kullanacağın NPC modüllerini GM tarafında yükle.
+İki kurulum yolu da on varsayılan tokenı içerir. Fantasy Grounds, **Quick Summon Tokens** görsellerini otomatik olarak kullanıma sunar.
 
-Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.1 loaded.** mesajı görünür. Aynı paket iki kural sürümünü de destekler.
+Bir tokenı değiştirmek için PNG dosyanı **GM’in Fantasy Grounds veri klasöründeki** `tokens/QuickSummon/` klasörüne koy. Gerekirse klasörü oluştur ve tablodaki dosya adını büyük ve küçük harfleriyle aynen kullan. Quick Summon her yeni çağırmada yalnızca o çağrıya ait dosyaya bakar. Fantasy Grounds görseli token olarak tanırsa onu kullanır. Aksi halde paketteki varsayılan token kullanılır. Önceki sürümlerde aynı klasöre kurduğun PNG’ler de otomatik olarak öncelik kazanır.
+
+| Çağrılan varlık veya seçilen form | `tokens/QuickSummon/` içindeki tam dosya adı |
+| --- | --- |
+| Spiritual Weapon | `Spiritual_Weapon.png` |
+| Steel Defender | `Steel_Defender.png` |
+| Eldritch Cannon | `Eldritch_Cannon.png` |
+| Tentacle of the Deeps | `Tentacle_of_the_Deeps.png` |
+| Wildfire Spirit | `Wildfire_Spirit.png` |
+| Drake Companion · Acid | `Drake_Acid.png` |
+| Drake Companion · Cold | `Drake_Cold.png` |
+| Drake Companion · Fire | `Drake_Fire.png` |
+| Drake Companion · Lightning | `Drake_Lightning.png` |
+| Drake Companion · Poison | `Drake_Poison.png` |
 
 ## Kampanya ayarları
 
@@ -122,7 +135,7 @@ Aşağıdaki kaynak bağlantıları [Fantasy Grounds Online Library](https://www
 - **Wizard · Durable Summons (14).** Conjuration büyüsüyle çağrılan her yaratık CT’ye 30 geçici HP ile eklenir.
 - **Wizard · Undead Thralls (6).** Animate Dead bir ek yaratık seçimine izin verir. Animate Dead, Create Undead ve Danse Macabre ile yaratılan undead’ler Wizard seviyesi kadar maksimum HP ve silah hasarına caster’ın proficiency bonusunu alır. Animate Dead’in spellbook kaydı karakter sayfasından yönetilir.
 - **Creation Bard · Animating Performance (6).** Actions’ta **Animating Performance** kullanıldığında Dancing Item eklenir. HP, Bard seviyesinden hesaplanır. Slam, Bard’ın büyü saldırısı ve proficiency değerlerini kullanır. Bard’ın ardından oynar ve süre sayacı bir saattir. Yeni item eskisinin yerini alır. Kullanım hakkını ve tekrar kullanımda harcanan slotu karakter sayfasında takip et.
-- **Battle Smith Artificer · Steel Defender (3).** Actions’ta **Steel Defender** kullanıldığında Artificer seviyesi, Intelligence ve proficiency değerlerine göre hesaplanan NPC eklenir. Rend ve Repair için FG zarları vardır. Deflect Attack’ı tetikleyen saldırıda masada uygula. Artificer’ın ardından oynar. Yeni Defender eskisinin yerini alır. İnşa, canlandırma ve Repair’in günlük kullanımları masada takip edilir. Yüklü modüldeki geçerli token tercih edilir. Gerektiğinde paketteki orijinal 512 × 512 token kullanılır. [Tasha’s Cauldron of Everything · Steel Defender](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/chapter-1-character-options#steel-defender)
+- **Battle Smith Artificer · Steel Defender (3).** Actions’ta **Steel Defender** kullanıldığında Artificer seviyesi, Intelligence ve proficiency değerlerine göre hesaplanan NPC eklenir. Rend ve Repair için FG zarları vardır. Deflect Attack’ı tetikleyen saldırıda masada uygula. Artificer’ın ardından oynar. Yeni Defender eskisinin yerini alır. İnşa, canlandırma ve Repair’in günlük kullanımları masada takip edilir. Paketteki Steel Defender harita tokenı veya isteğe bağlı olarak eklediğin görsel kullanılır. [Tasha’s Cauldron of Everything · Steel Defender](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/chapter-1-character-options#steel-defender)
 
 ### Diğer sınıf aksiyonları
 
@@ -205,7 +218,7 @@ Chat ikonları 40 × 40 px, seçim penceresi ikonları 96 × 96 px.
 
 ### NPCs
 
-Bu görseller Quick Summon ile gelir. Eşleşen bir modül görseli varsa özelliğe göre o görsel kullanılabilir.
+Bunlar Quick Summon ile gelen varsayılan harita tokenları. Tam dosya adları [token tablosunda](#i̇steğe-bağlı-harita-tokenı-değişiklikleri) yer alır.
 
 | Spiritual Weapon | Steel Defender | Eldritch Cannon | Tentacle of the Deeps | Wildfire Spirit |
 | :---: | :---: | :---: | :---: | :---: |
@@ -219,7 +232,7 @@ Bu görseller Quick Summon ile gelir. Eşleşen bir modül görseli varsa özell
 
 ## Derleme ve katkı
 
-`python build_release.py` komutu, kurulabilir eklentiyi, harita token’ını ve SHA-256 değerlerini `release/` klasörüne yazar.
+`python build_release.py` komutu, kurulum ZIP’ini, eklentiyi, token modülünü ve SHA-256 değerlerini `release/` klasörüne yazar.
 
 Katkıda bulunmak için depoyu forklayıp değişikliklerini kendi fork’unda yap ve `main` dalına pull request aç. Sürümleri proje sahibi yayımlar.
 

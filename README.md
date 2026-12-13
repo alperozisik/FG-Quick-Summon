@@ -13,7 +13,7 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 
 ## Playtest status
 
-**v0.2.1 is an early public release.** Spell-based summoning in D&D 5E 2014 has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E 2024 has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
+**v0.2.2 is an early public release.** Spell-based summoning in D&D 5E 2014 has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E 2024 has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
 
 Please share both working and failing scenarios in the Quick Summon forum thread. Include the extension and FG versions, the rules edition, the spell or feature, its source, and what happened. For a problem, include what you expected and whether you were on the GM or player client. [Quick Summon forum thread](https://www.fantasygrounds.com/forums/showthread.php?88748)
 
@@ -22,20 +22,33 @@ Please share both working and failing scenarios in the Quick Summon forum thread
 ### Fantasy Grounds Forge
 
 1. Add the free extension to the Fantasy Grounds account you use in the launcher. [Quick Summon on Forge](https://forge.fantasygrounds.com/shop/items/3895/view)
-2. Run **Update** in the Fantasy Grounds launcher to install it. [Fantasy Grounds Launcher guide](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
+2. Run **Update** in the Fantasy Grounds launcher to install the extension and the **Quick Summon Tokens** module together. [Fantasy Grounds Launcher guide](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
 3. Enable **Quick Summon** in your 5E campaign’s **Extensions** list.
 
 ### Manual installation from GitHub
 
-Download `QuickSummon.ext`, copy it into `extensions/` in your Fantasy Grounds data folder, and enable **Quick Summon** in your campaign. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+Download `QuickSummon.zip` and extract it directly into your Fantasy Grounds data folder. The ZIP puts `QuickSummon.ext` in `extensions/` and `QuickSummonTokens.mod` in `modules/`. Enable **Quick Summon** in your campaign. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
 
-### Custom map tokens
+Choose the campaign's **Game Version** and load the NPC source modules you intend to use on the GM side. The chat announces **Quick Summon v0.2.2 loaded.** with the extension icon.
 
-For either installation method, copy the ten PNG token files from the matching GitHub release into `tokens/QuickSummon/` in your Fantasy Grounds data folder to use the custom map artwork. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+### Optional map-token overrides
 
-Choose the campaign's **Game Version** and load the NPC modules you want to use on the GM side.
+Both installation methods include the ten default tokens. Fantasy Grounds makes the **Quick Summon Tokens** artwork available automatically.
 
-The chat announces **Quick Summon v0.2.1 loaded.** with the extension icon.
+To replace a token, put your PNG in `tokens/QuickSummon/` inside the **GM’s Fantasy Grounds data folder**. Create the folder if needed and use the exact filename and capitalization from the table. Each new summon checks for its own file. If Fantasy Grounds recognizes it as a token, Quick Summon uses it. Otherwise that summon uses its bundled token. Previous installations of these PNGs in the same folder automatically take precedence.
+
+| Summon or selected form | Exact filename in `tokens/QuickSummon/` |
+| --- | --- |
+| Spiritual Weapon | `Spiritual_Weapon.png` |
+| Steel Defender | `Steel_Defender.png` |
+| Eldritch Cannon | `Eldritch_Cannon.png` |
+| Tentacle of the Deeps | `Tentacle_of_the_Deeps.png` |
+| Wildfire Spirit | `Wildfire_Spirit.png` |
+| Drake Companion · Acid | `Drake_Acid.png` |
+| Drake Companion · Cold | `Drake_Cold.png` |
+| Drake Companion · Fire | `Drake_Fire.png` |
+| Drake Companion · Lightning | `Drake_Lightning.png` |
+| Drake Companion · Poison | `Drake_Poison.png` |
 
 ## Campaign settings
 
@@ -128,7 +141,7 @@ The source links below open the books and rules in the [Fantasy Grounds Online L
 - **Wizard · Durable Summons (14).** Every creature summoned by a Conjuration spell starts with 30 temporary HP in the Combat Tracker.
 - **Wizard · Undead Thralls (6).** Animate Dead offers one additional creature. Undead created by Animate Dead, Create Undead, or Danse Macabre gain maximum HP equal to Wizard level. Their weapon-action damage adds the caster's proficiency bonus. The Wizard's spellbook entry for Animate Dead is managed on the character sheet.
 - **Creation Bard · Animating Performance (6).** Use **Animating Performance** in Actions to add a Dancing Item. Its HP scales with Bard level and its slam uses the Bard's spell attack and proficiency. It acts after the Bard and has a one-hour timer. A second item replaces the first. Track feature use and any 3rd-level or higher slot spent to use it again on the character sheet.
-- **Battle Smith Artificer · Steel Defender (3).** Use **Steel Defender** in Actions to create the companion. HP uses Artificer level and Intelligence. Its attack, saves, skills, damage, and Repair scale with proficiency or the spell attack bonus as appropriate. Rend and Repair are rollable. Resolve Deflect Attack against the triggering attack at the table. The defender acts after the Artificer. Creating another replaces the previous one. Handle permission to build or revive it and track Repair's daily uses at the table. Quick Summon keeps module artwork when a valid token is available and otherwise uses its original Steel Defender token. [Steel Defender in Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/chapter-1-character-options#steel-defender)
+- **Battle Smith Artificer · Steel Defender (3).** Use **Steel Defender** in Actions to create the companion. HP uses Artificer level and Intelligence. Its attack, saves, skills, damage, and Repair scale with proficiency or the spell attack bonus as appropriate. Rend and Repair are rollable. Resolve Deflect Attack against the triggering attack at the table. The defender acts after the Artificer. Creating another replaces the previous one. Handle permission to build or revive it and track Repair's daily uses at the table. Uses the bundled Steel Defender map token or your optional override. [Steel Defender in Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/chapter-1-character-options#steel-defender)
 
 ### Additional class actions
 
@@ -227,7 +240,7 @@ Chat shows 40 × 40 px icons. The chooser uses 96 × 96 px.
 
 ### NPCs
 
-These images ship with Quick Summon. When a creature has its own module artwork, Quick Summon can use that artwork where the feature supports it.
+These are the default map tokens included with Quick Summon. The [override table](#optional-map-token-overrides) lists their exact filenames.
 
 | Spiritual Weapon | Steel Defender | Eldritch Cannon | Tentacle of the Deeps | Wildfire Spirit |
 | :---: | :---: | :---: | :---: | :---: |
@@ -241,7 +254,7 @@ These images ship with Quick Summon. When a creature has its own module artwork,
 
 ## Build and contribute
 
-Run `python build_release.py` from the repository root. The `release/` directory receives the installable extension, the bundled map tokens, and their SHA-256 checksums. The build uses Python’s standard library.
+Run `python build_release.py` from the repository root. The `release/` directory receives the installation ZIP, the extension, the token module, and their SHA-256 checksums. The build uses Python’s standard library.
 
 To contribute, fork the repository, make your changes in the fork, and open a pull request against `main`. The maintainer publishes releases.
 
