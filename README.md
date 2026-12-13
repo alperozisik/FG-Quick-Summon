@@ -11,13 +11,32 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 
 [Download Quick Summon free](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
+## Playtest status
+
+**v0.2.0 is an early public release.** Spell-based summoning in D&D 5E 2014 has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E 2024 has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
+
+Please share both working and failing scenarios in the Quick Summon forum thread. Include the extension and FG versions, the rules edition, the spell or feature, its source, and what happened. For a problem, include what you expected and whether you were on the GM or player client. [Quick Summon forum thread](https://www.fantasygrounds.com/forums/showthread.php?88748)
+
 ## Installation
 
 1. Download `QuickSummon.ext` from [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) and copy it to your Fantasy Grounds data folder under `extensions/`.
-2. Put the PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder.
+2. For the bundled artwork to appear on the map, put the ten PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder. The `.ext` contains the chooser and chat artwork. The release provides the map tokens as separate files.
 3. Enable **Quick Summon** in the campaign launcher. Choose the campaign's **Game Version** in FG and load the NPC modules you want to use on the GM side.
 
 The chat announces **Quick Summon v0.2.0 loaded.** with the extension icon.
+
+## Campaign settings
+
+The GM manages these campaign-wide settings under **Options → Quick Summon**.
+
+| Option | Choices | Scope |
+| --- | --- | --- |
+| Auto Assign Summoned NPC | **On** (default), Off | On assigns eligible friendly summons to the player controlling the caster and opens the locked NPC sheet. If Pets is installed, an eligible summon also appears there. Off leaves assignment and sharing to the GM. |
+| Warn before auto unsummon | **Yes** (default), No | Yes asks the GM to confirm automatic removals handled by Quick Summon. No removes them immediately. |
+| Short Rest Duration | 5 minutes, **1 hour** (default), 8 hours, Not managed | Elapsed time applied to managed summon timers and their linked concentration on a short rest. |
+| Long Rest Duration | 1 hour, **8 hours** (default), 7 days, Not managed | Elapsed time applied to managed summon timers and their linked concentration on a long rest. |
+
+**Not managed** skips elapsed-time handling for that rest type. Feature-use resets and explicit rest triggers, such as a 2024 Wild Companion ending on the caster's long rest, still apply. The summon dialog's **Show Templates** and **Do not expend a spell slot** are per-cast choices and start unchecked.
 
 ## Compatible extensions
 
@@ -66,7 +85,7 @@ Quick Summon can run on its own. These integrations apply wherever the relevant 
 
 ## Combat Tracker and ownership
 
-- **Options → Quick Summon → Auto Assign Summoned NPC** defaults to **On**. Friendly summons are assigned to the player who controls the caster, and their Combat Tracker-linked NPC sheet is shared with and opened for that player in its locked state. Set it to **Off** to assign them manually.
+- Auto assignment shares the Combat Tracker-linked NPC sheet with the player in its locked state. See [Campaign settings](#campaign-settings).
 - If the caster already has initiative, the summon uses the spell’s initiative behavior. Spells can roll individually, roll once for the summoned group, or use the caster’s value. Quick Summon supplies the caster link for `AFTERTURN` and `SHARETURN` effects.
 - **Find Familiar** adds a persistent `Familiar` effect to the new CT entry.
 - **Spiritual Weapon** shares the caster’s turn through `SHARETURN`. Its **Spiritual Weapon Strike** bonus action appears in the NPC sheet and CT with the caster’s spell attack bonus, force damage, and D&D 5E 2014 upcast scaling. Slot 2 and 3 notices show the same base 1d8 damage; another d8 is gained at slots 4, 6, and 8. Its movement is 20 ft. and the CT entry carries `Incapacitated` and `NOREACTION`. The caster must be on the tracker. `Incapacitated` prevents Fantasy Grounds from counting the weapon as a nearby enemy that imposes disadvantage on ranged attacks.
@@ -76,7 +95,7 @@ Quick Summon can run on its own. These integrations apply wherever the relevant 
 
 ![GM confirmation showing the first summoned creature, its caster, and the Unsummon and Ignore buttons](docs/assets/confirm-unsummon.png)
 
-- **Warn before auto unsummon** defaults to **Yes**. The compact GM dialog shows the summon, caster, and reason. Artwork prefers a portrait, then the 2D token, then FG’s letter token. For a group, use the arrows to review each creature. **Unsummon** removes the group. **Ignore** keeps it and restores removed concentration and its linked timer with the saved rounds, initiative, source, and targets. If another concentration effect would be ended, the dialog names it and waits for **Restore**. **No** skips the dialog.
+- The GM confirmation dialog shows the summon, caster, and reason. Artwork prefers a portrait, then the 2D token, then FG’s letter token. For a group, use the arrows to review each creature. **Unsummon** removes the group. **Ignore** keeps it and restores removed concentration and its linked timer with the saved rounds, initiative, source, and targets. If another concentration effect would be ended, the dialog names it and waits for **Restore**.
 - See [Chat commands](#chat-commands) for undo. Manual tracker deletions are outside that history. Expired concentration and summon timers are skipped.
 
 ## Chat commands
@@ -127,10 +146,7 @@ Use an Actions entry with the indicated name. Put the owner on the Combat Tracke
 
 - A temporary summon carries a **Summoned Creature** effect with its remaining duration in rounds. Expiring or removing this effect dismisses the summon from the Combat Tracker and removes its linked companion record. Duration advances through FG turns and rest commands, rather than real-world elapsed time.
 - Timer initiative is captured from the **active CT actor when casting starts**, including reaction casts on another actor’s turn. Later chooser steps retain that value. Spiritual Weapon expires at turn end: its Initiative Adjust is the captured value minus **0.1** (for example, 13 becomes 12.9). This applies to newly started casts; existing timers retain their initiative.
-- In **Options → Quick Summon**, set the elapsed time for each rest type independently.
-  - **Short Rest Duration** offers 5 minutes, **1 hour (default)**, 8 hours, or **Not managed**.
-  - **Long Rest Duration** offers 1 hour, **8 hours (default)**, 7 days, or **Not managed**.
-  - These options apply to party rests and individual rests, including rests started from a player’s character sheet. A party rest subtracts the selected time once from each timer. **Not managed** leaves the summon’s timer and linked concentration as they were before that rest.
+- The [rest duration settings](#campaign-settings) apply to party rests and individual rests, including rests started from a player’s character sheet. A party rest subtracts the selected time once from each timer.
 - For **Conjure Elemental** and **Conjure Fey**, a caster’s managed short or long rest breaks concentration **before** elapsed time is applied: the creature remains on the CT as hostile, loses its Summoned Creature timer, and loses its linked companion record. This also works if party rest visits the summon before the caster.
 - Concentration remains linked to the caster. If concentration loss turns a creature hostile, its Summoned Creature effect is removed **without dismissing it**, and the GM takes over. Special delayed disappearance remains a GM ruling.
 - Permanent creations, familiars, and steeds do not receive a temporary lifetime timer. A creature brought through Gate stays when the portal ends. Animate Dead/Create Undead control limits are distinct from creature lifetimes and remain manual. Druid Grove guardians receive the ordinary 24-hour grove duration; the GM handles permanent groves separately.

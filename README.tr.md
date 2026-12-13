@@ -11,13 +11,32 @@
 
 [Quick Summon’ı ücretsiz indir](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [English](README.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
+## Playtest durumu
+
+**v0.2.0 erken bir genel sürüm.** D&D 5E 2014’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E 2024 için otomatik testler çalıştırıldı. Canlı 2024 playtest’i henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
+
+Çalışan ve sorun çıkaran senaryoları Fantasy Grounds forumundaki Quick Summon başlığında paylaşabilirsin. Eklenti ve FG sürümlerini, kural sürümünü, büyüyü veya özelliği ve kaynağını belirt. Sorun bildiriyorsan GM veya oyuncu tarafında ne yaptığını, ne beklediğini ve ne olduğunu da yaz. [Quick Summon forum başlığı](https://www.fantasygrounds.com/forums/showthread.php?88748)
+
 ## Kurulum
 
 1. [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) bölümündeki `QuickSummon.ext` dosyasını FG veri dizininin `extensions/` klasörüne kopyala.
-2. Aynı sürümdeki PNG token dosyalarını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy.
+2. Özel harita tokenlarının görünmesi için aynı sürümdeki on PNG dosyasını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy. Seçim penceresi ve chat görselleri `.ext` içindedir. Harita tokenları sürüm sayfasında ayrı dosyalardır.
 3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
 
 Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.0 loaded.** mesajı görünür. Aynı paket iki kural sürümünü de destekler.
+
+## Kampanya ayarları
+
+GM, kampanya genelindeki ayarları **Options → Quick Summon** altında yönetir.
+
+| Ayar | Seçenekler | Etkisi |
+| --- | --- | --- |
+| Auto Assign Summoned NPC | **On** (varsayılan), Off | On, uygun dost summon’ı caster’ı kontrol eden oyuncuya atar ve kilitli NPC sayfasını açar. Pets kuruluysa uygun summon orada da görünür. Off olduğunda GM atama ve paylaşımı elle yapar. |
+| Warn before auto unsummon | **Yes** (varsayılan), No | Yes, Quick Summon’un otomatik kaldırma işlemleri için GM’e onay sorar. No olduğunda kaldırma hemen yapılır. |
+| Short Rest Duration | 5 minutes, **1 hour** (varsayılan), 8 hours, Not managed | Short rest için yönetilen summon sayaçlarına ve bağlı konsantrasyona uygulanacak süre. |
+| Long Rest Duration | 1 hour, **8 hours** (varsayılan), 7 days, Not managed | Long rest için yönetilen summon sayaçlarına ve bağlı konsantrasyona uygulanacak süre. |
+
+**Not managed**, o dinlenme türü için geçen süreyi uygulamaz. Özellik kullanımlarının yenilenmesi ve 2024 Wild Companion’ın caster long rest yaptığında bitmesi gibi doğrudan rest kuralları uygulanır. **Show Templates** ve **Do not expend a spell slot** her çağırmada ayrı seçilir ve başlangıçta kapalıdır.
 
 ## Uyumlu eklentiler
 
@@ -60,7 +79,7 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 
 ## Combat Tracker
 
-- **Options → Quick Summon → Auto Assign Summoned NPC**, varsayılan **On** ayarıyla dost summon’ı caster’ı kontrol eden oyuncuya verir; CT’deki NPC sayfasını o oyuncuyla paylaşır ve oyuncunun ekranında **kilitli** açar.
+- Otomatik atama, CT’ye bağlı NPC sayfasını oyuncuyla paylaşır ve oyuncunun ekranında kilitli açar. [Kampanya ayarları](#kampanya-ayarları).
 - Caster’ın initiative’i varsa büyünün kuralına göre bireysel zar, grup zarı veya caster’ın initiative değeri kullanılır.
 - **Find Familiar** ile gelen kayda `Familiar` efekti eklenir.
 - **Spiritual Weapon**, `SHARETURN` ile caster’ın turunu paylaşır. **Spiritual Weapon Strike** bonus action’ı NPC sayfası ve CT’de saldırı ve force hasarı atışları sunar. Üzerinde `Incapacitated` ve `NOREACTION` bulunur. `Incapacitated`, FG’nin silahı yakındaki bir düşman sayıp bitişiğindeki düşmanın ranged attack zarına dezavantaj vermesini önler. Slot 2 ve 3 mesajları aynı temel 1d8 hasarı gösterir; slot 4, 6 ve 8’de birer d8 eklenir.
@@ -70,7 +89,7 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 
 ![Çağrılan yaratığı, caster’ı ve Unsummon ile Ignore düğmelerini gösteren GM onay penceresi](docs/assets/confirm-unsummon.png)
 
-- **Warn before auto unsummon** varsayılan olarak **Yes**. DM yaratığı, caster’ı ve kaldırma nedenini görür. Görsel sırası portre, 2D token ve FG harf token’ıdır. Grupta birden fazla yaratık varsa oklarla gezilir. **Unsummon** grubu kaldırır. **Ignore** grubu tutar ve silinen konsantrasyonla bağlı sayacı kalan tur, initiative, kaynak ve hedefleriyle geri getirir. Yeni konsantrasyon varsa pencere etkilenecek efekti adlandırır ve **Restore** onayını bekler. Ayardaki **No** pencereyi atlar.
+- Onay penceresinde GM yaratığı, caster’ı ve kaldırma nedenini görür. Görsel sırası portre, 2D token ve FG harf token’ıdır. Grupta birden fazla yaratık varsa oklarla gezilir. **Unsummon** grubu kaldırır. **Ignore** grubu tutar ve silinen konsantrasyonla bağlı sayacı kalan tur, initiative, kaynak ve hedefleriyle geri getirir. Yeni konsantrasyon varsa pencere etkilenecek efekti adlandırır ve **Restore** onayını bekler.
 - Geri alma için [Chat komutları](#chat-komutları) bölümüne bak. Elle silinen CT kayıtları kapsam dışıdır. Süresi bitmiş konsantrasyon ve summon sayaçları atlanır.
 
 ## Chat komutları
@@ -121,10 +140,7 @@ Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olma
 
 - Süreli summon’ın üzerinde **Summoned Creature** efekti bulunur. Bu efekt bittiğinde veya kaldırıldığında summon CT’den ve bağlı NPC kaydından silinir. Süre FG turları ve rest komutlarıyla ilerler; gerçek zaman sayacı değildir.
 - Sayaç initiative’i, reaksiyon cast’leri dahil, **cast başladığında CT’de aktif olan aktörden** alınır. Seçim penceresi açıkken tur değişse bile korunur. Spiritual Weapon tur sonunda bittiği için Initiative Adjust bu değerden **0,1** düşürülür: 13 → 12,9. Yeni cast’lerde uygulanır; mevcut sayaçların initiative’i korunur.
-- **Options → Quick Summon** altında her dinlenme türünün süresini ayrı seçebilirsin.
-  - **Short Rest Duration** seçenekleri 5 dakika, **1 saat (varsayılan)**, 8 saat ve **Not managed**.
-  - **Long Rest Duration** seçenekleri 1 saat, **8 saat (varsayılan)**, 7 gün ve **Not managed**.
-  - Ayarlar toplu dinlenmede ve oyuncunun karakter kağıdından başlatabildiği bireysel dinlenmede geçerli. Toplu dinlenme her sayaçtan seçilen süreyi bir kez düşürür. **Not managed**, o dinlenmede summon sayacını ve bağlı konsantrasyonu olduğu gibi bırakır.
+- [Dinlenme ayarları](#kampanya-ayarları), toplu ve bireysel dinlenmeye uygulanır. Oyuncu kendi karakter kağıdından da dinlenme başlatabilir. Toplu dinlenme her sayaçtan seçilen süreyi bir kez düşürür.
 - **Conjure Elemental** ve **Conjure Fey** için caster yönetilen bir short veya long rest aldığında önce konsantrasyon bozulur. Yaratık CT’de hostile olarak kalır, Summoned Creature sayacı kaldırılır ve bağlı companion kaydı silinir. Toplu rest’in önce summon’a uğraması sonucu değiştirmez.
 - Konsantrasyon bağlantısı caster’da kalır. Konsantrasyon kaybıyla hostile’a dönen yaratığın Summoned Creature efekti, **yaratık silinmeden** kaldırılır; kontrol DM’e geçer. Özel gecikmeli kaybolma durumları DM tarafından yönetilir.
 - Kalıcı yaratıklar, familiar ve steed süre sayacı almaz. Gate kapanınca getirilen yaratık kalır. Animate Dead/Create Undead kontrol süresi, yaratığın ömründen ayrıdır. Druid Grove koruyucularında olağan 24 saat kullanılır; kalıcı grove ayrı yönetilir.
