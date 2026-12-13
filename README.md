@@ -13,17 +13,19 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 
 ## Playtest status
 
-**v0.2.0 is an early public release.** Spell-based summoning in D&D 5E 2014 has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E 2024 has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
+**v0.2.1 is an early public release.** Spell-based summoning in D&D 5E 2014 has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E 2024 has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
 
 Please share both working and failing scenarios in the Quick Summon forum thread. Include the extension and FG versions, the rules edition, the spell or feature, its source, and what happened. For a problem, include what you expected and whether you were on the GM or player client. [Quick Summon forum thread](https://www.fantasygrounds.com/forums/showthread.php?88748)
 
 ## Installation
 
+The Forge and GitHub distributions use the same `QuickSummon.ext`. If Forge installed the extension, start at step 2 for the separate map tokens.
+
 1. Download `QuickSummon.ext` from [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) and copy it to your Fantasy Grounds data folder under `extensions/`.
 2. For the bundled artwork to appear on the map, put the ten PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder. The `.ext` contains the chooser and chat artwork. The release provides the map tokens as separate files.
 3. Enable **Quick Summon** in the campaign launcher. Choose the campaign's **Game Version** in FG and load the NPC modules you want to use on the GM side.
 
-The chat announces **Quick Summon v0.2.0 loaded.** with the extension icon.
+The chat announces **Quick Summon v0.2.1 loaded.** with the extension icon.
 
 ## Campaign settings
 

@@ -13,17 +13,19 @@
 
 ## Playtest durumu
 
-**v0.2.0 erken bir genel sürüm.** D&D 5E 2014’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E 2024 için otomatik testler çalıştırıldı. Canlı 2024 playtest’i henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
+**v0.2.1 erken bir genel sürüm.** D&D 5E 2014’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E 2024 için otomatik testler çalıştırıldı. Canlı 2024 playtest’i henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
 
 Çalışan ve sorun çıkaran senaryoları Fantasy Grounds forumundaki Quick Summon başlığında paylaşabilirsin. Eklenti ve FG sürümlerini, kural sürümünü, büyüyü veya özelliği ve kaynağını belirt. Sorun bildiriyorsan GM veya oyuncu tarafında ne yaptığını, ne beklediğini ve ne olduğunu da yaz. [Quick Summon forum başlığı](https://www.fantasygrounds.com/forums/showthread.php?88748)
 
 ## Kurulum
 
+Forge ve GitHub dağıtımı aynı `QuickSummon.ext` dosyasını kullanır. Eklentiyi Forge kurduysa ayrı harita tokenları için 2. adımdan başla.
+
 1. [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) bölümündeki `QuickSummon.ext` dosyasını FG veri dizininin `extensions/` klasörüne kopyala.
 2. Özel harita tokenlarının görünmesi için aynı sürümdeki on PNG dosyasını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy. Seçim penceresi ve chat görselleri `.ext` içindedir. Harita tokenları sürüm sayfasında ayrı dosyalardır.
 3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
 
-Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.0 loaded.** mesajı görünür. Aynı paket iki kural sürümünü de destekler.
+Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.1 loaded.** mesajı görünür. Aynı paket iki kural sürümünü de destekler.
 
 ## Kampanya ayarları
 

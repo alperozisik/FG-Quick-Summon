@@ -51,7 +51,8 @@ def build(output, expected_tag):
     try:
         with ZipFile(staged, "w") as archive:
             for name in files:
-                info = ZipInfo(name)
+                archive_name = "LICENSE.txt" if name == "LICENSE" else name
+                info = ZipInfo(archive_name)
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
                 data = (ROOT / name).read_bytes()

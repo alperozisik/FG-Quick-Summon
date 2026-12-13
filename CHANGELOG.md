@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] - 2026-12-13
+
+- Package the MIT license as `LICENSE.txt` so Fantasy Grounds Forge and GitHub can distribute the same extension file.
+- Keep the ten map-token PNGs as separate release downloads. After a Forge install, copy them into `tokens/QuickSummon/` in the Fantasy Grounds data folder to use the custom map art.
+- Summoning rules, class features, and options are unchanged from v0.2.0.
+
 ## [0.2.0] - 2026-12-13
 
 - Added edition-aware spell and class feature selection for D&D 5E 2014 and D&D 5.5E 2024 in the same package.

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root version="4.1">
-  <announcement text="Quick Summon v0.2.0 loaded." font="emotefont" icon="qs_extension_icon" />
+  <announcement text="Quick Summon v0.2.1 loaded." font="emotefont" icon="qs_extension_icon" />
   <properties>
     <name>Quick Summon</name>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
     <author>Quick Summon</author>
     <description>Spell-driven summoning for D&amp;D 5E 2014 and 5.5E 2024 in Fantasy Grounds.</description>
     <ruleset><name>5E</name></ruleset>
