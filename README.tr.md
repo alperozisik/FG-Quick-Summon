@@ -19,7 +19,7 @@
 
 ## Kurulum
 
-Forge ürün sayfası onay bekliyor. GitHub’daki `QuickSummon.ext` dosyası Forge’a da yüklenecek. Bu sürede GitHub sürümünü aşağıdaki adımlarla kurabilirsin. [Fantasy Grounds Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
+GitHub’daki v0.2.1 `QuickSummon.ext` dosyası Forge’a gönderildi ve işlem kuyruğunda. Ürün sayfası ve galeri görselleri onay bekliyor. Bu sürede GitHub sürümünü aşağıdaki adımlarla kurabilirsin. [Fantasy Grounds Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
 
 1. [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) bölümündeki `QuickSummon.ext` dosyasını FG veri dizininin `extensions/` klasörüne kopyala.
 2. Özel harita tokenlarının görünmesi için aynı sürümdeki on PNG dosyasını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy. Seçim penceresi ve chat görselleri `.ext` içindedir. Harita tokenları sürüm sayfasında ayrı dosyalardır.

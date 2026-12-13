@@ -19,7 +19,7 @@ Please share both working and failing scenarios in the Quick Summon forum thread
 
 ## Installation
 
-The Forge listing is awaiting approval. The build will use the same `QuickSummon.ext` as GitHub Releases and has yet to be uploaded. Use the GitHub installation steps below in the meantime. [Quick Summon on Fantasy Grounds Forge](https://forge.fantasygrounds.com/shop/items/3895/view)
+The GitHub v0.2.1 `QuickSummon.ext` has been submitted to Forge and is queued for processing. The listing and gallery images are awaiting approval. Use the GitHub installation steps below while the Forge build is pending. [Quick Summon on Fantasy Grounds Forge](https://forge.fantasygrounds.com/shop/items/3895/view)
 
 1. Download `QuickSummon.ext` from [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) and copy it to your Fantasy Grounds data folder under `extensions/`.
 2. For the bundled artwork to appear on the map, put the ten PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder. The `.ext` contains the chooser and chat artwork. The release provides the map tokens as separate files.
