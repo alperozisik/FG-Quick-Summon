@@ -9,7 +9,7 @@
 | <img src="docs/assets/flow-actions.png" alt="Actions sekmesinde summon aksiyonları" width="170" /> | <img src="docs/assets/flow-cast.png" alt="Use Power düğmesi" width="54" /> | <img src="docs/assets/flow-options.png" alt="GM seçim listesinde Invisible Stalker" width="170" /> | <img src="docs/assets/flow-tracker.png" alt="Combat Tracker’da çağrılan NPC" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon düğmeleri" width="145" /> |
 | Büyüyü veya sınıf özelliğini **Actions** altında aç. | **Use Power / Cast** düğmesine bas. | Oyuncu ve GM, büyü veya özelliğin kendilerine bıraktığı seçimleri yapar. | NPC, karaktere ve upcast dahil kullanılan büyü seviyesine göre hesaplanmış halde CT’ye eklenir. | Onay açıkken GM, **Unsummon** veya **Ignore** seçer. |
 
-[Quick Summon’ı ücretsiz indir](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [English](README.md) · [Değişiklik günlüğü](CHANGELOG.md)
+[Quick Summon’ı Forge’dan ücretsiz edin](https://forge.fantasygrounds.com/shop/items/3895/view) · [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) · [English](README.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
 ## Playtest durumu
 
@@ -19,11 +19,21 @@
 
 ## Kurulum
 
-GitHub’daki v0.2.1 `QuickSummon.ext` dosyası Forge’a gönderildi ve işlem kuyruğunda. Ürün sayfası ve galeri görselleri onay bekliyor. Bu sürede GitHub sürümünü aşağıdaki adımlarla kurabilirsin. [Fantasy Grounds Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
+### Fantasy Grounds Forge
 
-1. [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) bölümündeki `QuickSummon.ext` dosyasını FG veri dizininin `extensions/` klasörüne kopyala.
-2. Özel harita tokenlarının görünmesi için aynı sürümdeki on PNG dosyasını FG veri dizinindeki `tokens/QuickSummon/` klasörüne koy. Seçim penceresi ve chat görselleri `.ext` içindedir. Harita tokenları sürüm sayfasında ayrı dosyalardır.
-3. Kampanya başlatıcısında **Quick Summon**’ı etkinleştir. GM tarafında kullanılacak NPC modüllerini yükle.
+1. Ücretsiz eklentiyi, Fantasy Grounds başlatıcısında kullandığın hesabına ekle. [Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
+2. Fantasy Grounds başlatıcısında **Update** çalıştır. [Fantasy Grounds başlatıcı kılavuzu](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
+3. 5E kampanyanın **Extensions** listesinde **Quick Summon**’ı etkinleştir.
+
+### GitHub’dan elle kurulum
+
+`QuickSummon.ext` dosyasını indirip Fantasy Grounds veri klasöründeki `extensions/` klasörüne kopyala. Ardından kampanyanda **Quick Summon**’ı etkinleştir. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+
+### Özel harita tokenları
+
+Her iki kurulumda da özel harita tokenlarını kullanmak için aynı sürümün on PNG dosyasını GitHub’dan indirip Fantasy Grounds veri klasöründeki `tokens/QuickSummon/` klasörüne kopyala. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+
+Kampanyanın **Game Version** ayarını seç ve kullanacağın NPC modüllerini GM tarafında yükle.
 
 Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.1 loaded.** mesajı görünür. Aynı paket iki kural sürümünü de destekler.
 

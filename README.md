@@ -9,7 +9,7 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 | <img src="docs/assets/flow-actions.png" alt="Summon powers listed in Actions" width="170" /> | <img src="docs/assets/flow-cast.png" alt="Use Power button" width="54" /> | <img src="docs/assets/flow-options.png" alt="Invisible Stalker in the GM’s list" width="170" /> | <img src="docs/assets/flow-tracker.png" alt="Summon in the Combat Tracker" width="145" /> | <img src="docs/assets/flow-unsummon.png" alt="Unsummon controls" width="145" /> |
 | Open the spell or class feature in **Actions**. | Click **Use Power / Cast**. | The player and GM get the choices their spell or feature calls for. | The NPC enters the tracker with stats calculated for the caster and spell level, including upcasting. | With confirmation on, the GM chooses **Unsummon** or **Ignore**. |
 
-[Download Quick Summon free](https://github.com/alperozisik/FG-Quick-Summon/releases/latest) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
+[Get Quick Summon free on Forge](https://forge.fantasygrounds.com/shop/items/3895/view) · [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
 ## Playtest status
 
@@ -19,11 +19,21 @@ Please share both working and failing scenarios in the Quick Summon forum thread
 
 ## Installation
 
-The GitHub v0.2.1 `QuickSummon.ext` has been submitted to Forge and is queued for processing. The listing and gallery images are awaiting approval. Use the GitHub installation steps below while the Forge build is pending. [Quick Summon on Fantasy Grounds Forge](https://forge.fantasygrounds.com/shop/items/3895/view)
+### Fantasy Grounds Forge
 
-1. Download `QuickSummon.ext` from [Releases](https://github.com/alperozisik/FG-Quick-Summon/releases) and copy it to your Fantasy Grounds data folder under `extensions/`.
-2. For the bundled artwork to appear on the map, put the ten PNG token files from the same release in `tokens/QuickSummon/` under the Fantasy Grounds data folder. The `.ext` contains the chooser and chat artwork. The release provides the map tokens as separate files.
-3. Enable **Quick Summon** in the campaign launcher. Choose the campaign's **Game Version** in FG and load the NPC modules you want to use on the GM side.
+1. Add the free extension to the Fantasy Grounds account you use in the launcher. [Quick Summon on Forge](https://forge.fantasygrounds.com/shop/items/3895/view)
+2. Run **Update** in the Fantasy Grounds launcher to install it. [Fantasy Grounds Launcher guide](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
+3. Enable **Quick Summon** in your 5E campaign’s **Extensions** list.
+
+### Manual installation from GitHub
+
+Download `QuickSummon.ext`, copy it into `extensions/` in your Fantasy Grounds data folder, and enable **Quick Summon** in your campaign. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+
+### Custom map tokens
+
+For either installation method, copy the ten PNG token files from the matching GitHub release into `tokens/QuickSummon/` in your Fantasy Grounds data folder to use the custom map artwork. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+
+Choose the campaign's **Game Version** and load the NPC modules you want to use on the GM side.
 
 The chat announces **Quick Summon v0.2.1 loaded.** with the extension icon.
 
