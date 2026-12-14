@@ -2,7 +2,7 @@
 
 <img src="art/branding/quick_summon.png" alt="Quick Summon" width="112" />
 
-**Quick Summon**, Fantasy Grounds Unity’de **D&D 5E 2014** ve **D&D 5.5E 2024** için ücretsiz bir eklenti. Uygun NPC’yi aramak, değerlerini hesaplamak ve Combat Tracker’ı hazırlamak karmaşık bir çağırmada on dakikayı aşabilir. Quick Summon bu hazırlığı karakter kağıdından birkaç saniyede tamamlar. Gereken seçimler sırayla oyuncunun ve GM’in önüne gelir.
+**Quick Summon**, Fantasy Grounds Unity’de **D&D 5E (2014)** ve **D&D 5.5E (2024)** için ücretsiz bir eklenti. Uygun NPC’yi aramak, değerlerini hesaplamak ve Combat Tracker’ı hazırlamak karmaşık bir çağırmada on dakikayı aşabilir. Quick Summon bu hazırlığı karakter kağıdından birkaç saniyede tamamlar. Gereken seçimler sırayla oyuncunun ve GM’in önüne gelir.
 
 | 1 · Aksiyonu bul | 2 · Combat modunda kullan | 3 · Seçimleri yap | 4 · Hazır NPC’yi kullan | 5 · Ne zaman gideceğine karar ver |
 | :---: | :---: | :---: | :---: | :---: |
@@ -13,7 +13,7 @@
 
 ## Playtest durumu
 
-**v0.2.2 erken bir genel sürüm.** D&D 5E 2014’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E 2024 için otomatik testler çalıştırıldı. Canlı 2024 playtest’i henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
+**v0.2.2 erken bir genel sürüm.** D&D 5E (2014)’te büyüyle summon etme akışları bu sürüm için yeterli canlı playtest gördü. Temel kaldırma akışları da test edildi. D&D 5.5E (2024) için otomatik testler çalıştırıldı ve ilk canlı playtest henüz yapılmadı. Sınıf özelliklerinde hem otomasyon hem de playtest sınırlı. Bu akışlarda bazı adımlar masada yönetiliyor ve erken hatalar veya anlaşılması zor etkileşimler olabilir.
 
 Çalışan ve sorun çıkaran senaryoları Fantasy Grounds forumundaki Quick Summon başlığında paylaşabilirsin. Eklenti ve FG sürümlerini, kural sürümünü, büyüyü veya özelliği ve kaynağını belirt. Sorun bildiriyorsan GM veya oyuncu tarafında ne yaptığını, ne beklediğini ve ne olduğunu da yaz. [Quick Summon forum başlığı](https://www.fantasygrounds.com/forums/showthread.php?88748)
 
@@ -63,7 +63,7 @@ GM, kampanya genelindeki ayarları **Options → Quick Summon** altında yöneti
 | Short Rest Duration | 5 minutes, **1 hour** (varsayılan), 8 hours, Not managed | Short rest için yönetilen summon sayaçlarına ve bağlı konsantrasyona uygulanacak süre. |
 | Long Rest Duration | 1 hour, **8 hours** (varsayılan), 7 days, Not managed | Long rest için yönetilen summon sayaçlarına ve bağlı konsantrasyona uygulanacak süre. |
 
-**Not managed**, o dinlenme türü için geçen süreyi uygulamaz. Özellik kullanımlarının yenilenmesi ve 2024 Wild Companion’ın caster long rest yaptığında bitmesi gibi doğrudan rest kuralları uygulanır. **Show Templates** ve **Do not expend a spell slot** her çağırmada ayrı seçilir ve başlangıçta kapalıdır.
+**Not managed**, o dinlenme türü için geçen süreyi uygulamaz. Özellik kullanımlarının yenilenmesi ve 5.5E (2024) sürümünde Wild Companion’ın caster long rest yaptığında bitmesi gibi doğrudan rest kuralları uygulanır. **Show Templates** ve **Do not expend a spell slot** her çağırmada ayrı seçilir ve başlangıçta kapalıdır.
 
 ## Uyumlu eklentiler
 
@@ -86,11 +86,11 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 - **Confirm** ile yaratıklar CT’ye eklenir ve büyü seviyesi ve slot harcanıp harcanmadığı chat’te bildirilir. Uygunsa konsantrasyon veya süre efekti eklenir. GM token’ı CT’den haritaya sürükler.
 - **Cancel** veya pencereyi kapatma, bekleyen çağırmayı iptal eder. Counterspell’i masanın normal akışında yönet.
 
-**Conjure Elemental**, DM listesini oyuncunun seçtiği Air/Earth/Fire/Water elementine ve slotun CR sınırına göre filtreler. Element etiketi, adında element geçen kayıtlar ve D&D 5E 2014’teki bilinen elemental aileleri desteklenir. Elementi belirlenemeyen özel kayıtlar gösterilmez; bunlara `Elemental (air)` gibi bir type etiketi verilebilir. Conjure Minor Elementals bundan etkilenmez.
+**Conjure Elemental**, DM listesini oyuncunun seçtiği Air/Earth/Fire/Water elementine ve slotun CR sınırına göre filtreler. Element etiketi, adında element geçen kayıtlar ve D&D 5E (2014)’teki bilinen elemental aileleri desteklenir. Elementi belirlenemeyen özel kayıtlar gösterilmez; bunlara `Elemental (air)` gibi bir type etiketi verilebilir. Conjure Minor Elementals bundan etkilenmez.
 
 **Show Templates**, adı **(Template)** içeren uygun NPC kayıtlarını gösterir. Her summon için başlangıçta kapalıdır. Rastgele seçim yalnızca görünen seçenekleri kullanır.
 
-### Oyun içi örnek · Conjure Elemental (2014)
+### Oyun içi örnek · Conjure Elemental · 5E (2014)
 
 **1. Oyuncu büyü seviyesini ve elementi seçer.** **Combat** modunda Conjure Elemental satırından **Cast** düğmesine bas. Bu örnekte oyuncu **Air** ve **6th level** seçiyor, **Do not expend a spell slot** kutusunu işaretliyor. **Confirm** ile yaratık seçimi GM’e geçiyor.
 
@@ -129,7 +129,7 @@ Quick Summon tek başına çalışır. Bu entegrasyonlar ilgili CT, sahiplik vey
 
 Başarılı çağırmanın ardından, konsantrasyon sürerken büyü satırında **End concentration** görünür. Büyünün kendi bitiş kuralları uygulanır. Find Familiar, Find Steed, Find Greater Steed ve Phantom Steed için **Dismiss summon** görünür. Familiar’ı geçici olarak cep boyutuna alma işlemini masada yönet.
 
-## D&D 5E 2014 alt sınıf özellikleri
+## D&D 5E (2014) alt sınıf özellikleri
 
 Aşağıdaki kaynak bağlantıları [Fantasy Grounds Online Library](https://www.fantasygrounds.com/library/) içindeki kitapları ve ilgili kuralları açar.
 
@@ -157,7 +157,7 @@ Cannon, Echo, Tentacle ve Spirit Totem haritaya CT’den yerleştirilir ve bağ�
 
 Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olmalı.
 
-- **Ranger's Companion** doğrudan PHB 2014 seçim listesini açar. Yüklü NPC modüllerinden Medium veya daha küçük ve en fazla CR ¼ olan beast’ler gelir. Ranger’ın proficiency bonus’u kayda eklenir. Maksimum HP, kaynak kaydın HP’si ile Ranger seviyesinin dört katından büyük olanıdır. İlk bağ ve yeni beast ile sekiz saatlik bağ masada yönetilir. [Player’s Handbook (2014)](https://www.fantasygrounds.com/library/dnd5e/dd-players-handbook-legacy/)
+- **Ranger's Companion** doğrudan 5E (2014) Player’s Handbook seçim listesini açar. Yüklü NPC modüllerinden Medium veya daha küçük ve en fazla CR ¼ olan beast’ler gelir. Ranger’ın proficiency bonus’u kayda eklenir. Maksimum HP, kaynak kaydın HP’si ile Ranger seviyesinin dört katından büyük olanıdır. İlk bağ ve yeni beast ile sekiz saatlik bağ masada yönetilir. [Player’s Handbook (2014)](https://www.fantasygrounds.com/library/dnd5e/dd-players-handbook-legacy/)
 - **Primal Companion** doğrudan **Land / Sea / Sky** seçimini açar. Yüklüyse eşleşen NPC kaydı kullanılır. Üç temel stat bloğu modül olmadan da oluşabilir. HP, AC, saldırı ve save değerleri Ranger’a göre hesaplanır. Yeni çağrı long rest ile açılır. Ölen companion’ın slotla bir dakika içinde diriltilmesi masada çözülür. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/)
 - **Drake Companion**, her çağrıda **Acid / Cold / Fire / Lightning / Poison** seçtirir. Kaynak **Drake Companion Template** kaydıdır. Essence bağışıklığı, hasarı ve token rengini belirler. Ranger 7 ve 15’te boyut, uçuş ve Bite güncellenir. Ranger 7’de drake aktifken aynı hasar türüne karşı direnç alır. Long rest’ten sonraki ilk çağrı ücretsizdir. Sonrakiler seçilen slotu harcar. Binek kuralları, Infused Strikes reaksiyon zamanı ve ayrı nefes özelliği masada yönetilir. [Fizban’s Treasury of Dragons](https://www.fantasygrounds.com/library/dnd5e/dd-fizbans-treasury-of-dragons/)
 - **Summon Wildfire Spirit** veya **Wildfire Spirit**, yüklü şablondan bir saatlik summon oluşturur ve bir Wild Shape hakkı harcar. İlk yerleştirmede 10 ft. içindeki etkilenecek yaratıkları hedefle. NPC sayfasındaki veya CT aksiyonlarındaki **Summoning Burst** ile Druid’in spell save DC’sine karşı Dexterity save aç ve başarısız olanlara 2d6 fire damage uygula. İlk konumu ve Fiery Teleportation hareketini GM yönetir. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/)
@@ -173,13 +173,13 @@ Belirtilen adla bir **Actions** satırı kullan. Sahibinin CT kaydı açık olma
 - Kalıcı yaratıklar, familiar ve steed süre sayacı almaz. Gate kapanınca getirilen yaratık kalır. Animate Dead/Create Undead kontrol süresi, yaratığın ömründen ayrıdır. Druid Grove koruyucularında olağan 24 saat kullanılır; kalıcı grove ayrı yönetilir.
 - Kampanya açılırken mevcut summon sayfaları kilitlenir ve Spiritual Weapon’ın eksik Incapacitated efekti tamamlanır. Eski süre efekti bulunan summon’lara, kalan tur sayısı korunarak yeni sayaç eklenir.
 
-[2014 büyü listesi ve kapsam](README.md#dd-5e-2014-spells). Kontrolü yenileme, konum, arazi, özel kontrol zarları ve Counterspell masada yönetilir.
+[5E (2014) büyü listesi ve kapsamı](README.md#dd-5e-2014-spells). Kontrolü yenileme, konum, arazi, özel kontrol zarları ve Counterspell masada yönetilir.
 
-## D&D 5.5E 2024
+## D&D 5.5E (2024)
 
-Quick Summon aksiyonun veya kaynak kaydının sürümünü kullanır. Kaynak belirtilmemişse kampanyanın **Game Version** ayarını esas alır. 2014 ek kitapları 2024 kampanyasında kendi profilleriyle kullanılabilir. Aynı isim iki baskıda varsa 2024 akışı güncel NPC’yi tercih eder. Katalogdan seçilen NPC’ler için ilgili modülü yükle. Yerleşik şablonlar, eşleşen bir modülde resim varsa onu kullanır. [Fantasy Grounds D&D Library](https://www.fantasygrounds.com/library/dnd5e/)
+Quick Summon aksiyonun veya kaynak kaydının sürümünü kullanır. Kaynak belirtilmemişse kampanyanın **Game Version** ayarını esas alır. 5E (2014) ek kitapları 5.5E (2024) kampanyasında kendi profilleriyle kullanılabilir. Aynı isim iki baskıda varsa 5.5E (2024) akışı güncel NPC kaydını tercih eder. Katalogdan seçilen NPC’ler için ilgili modülü yükle. Yerleşik şablonlar, eşleşen bir modülde resim varsa onu kullanır. [Fantasy Grounds D&D Library](https://www.fantasygrounds.com/library/dnd5e/)
 
-| 2024 akışı | Quick Summon’un hazırladığı |
+| 5.5E (2024) akışı | Quick Summon’un hazırladığı |
 | --- | --- |
 | Summon Aberration, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend ve Undead | Form, slot, saldırı bonusu, save DC, ölçeklenen AC ve HP, aksiyonlar ve konsantrasyon. Summon Dragon’da nefes hasarı ve caster direnci ayrı seçilir. |
 | Giant Insect, Summon Dinosaur ve Summon Plant | Form ve slota göre NPC değerleri, hareket ve aksiyonlar. |
@@ -190,10 +190,10 @@ Quick Summon aksiyonun veya kaynak kaydının sürümünü kullanır. Kaynak bel
 
 - **PHB sınıf seçenekleri.** Wild Companion için Wild Shape veya slot seçilir. Familiar, caster long rest yaptığında gider. Pact of the Chain yeni familiar seçeneklerini açar. Primal Companion’da Wisdom, AC ve hasarı belirler. Faithful Steed, Fey Reinforcements, Dragon Companion, Phantasmal Creatures ve Create Thrall kullandıkları kaynağı, ek HP’yi, büyü okulunu ve süreyi gerektiğinde ayarlar.
 - **Arcana Unleashed.** Focused Conjuration, hasardan kaynaklanan konsantrasyon zarını engeller. Durable Summons geçici HP ve direnç ekler. Splintered Summons ortak konsantrasyonla iki yarım HP’li summon oluşturur. Slotla yeniden kullanım masada takip edilir. Necromancer için Undead Familiar seçenekleri, Undead Thralls cast seçenekleri ve oluşturulan undead’in HP hesabı uygulanır. Spellbook ve duruma bağlı hasar etkileri masada yönetilir. Familiar feat’leri ek direnç ve ücretsiz cast seçenekleri getirir.
-- **Eberron.** Steel Defender’ın AC, HP, Rend ve Repair hesabı ve tur sırası güncel kuralları kullanır. 2024 Eldritch Cannon Protector, caster’ın seçtiği hedeflere geçici HP verir. İnşa, canlandırma, tamir ve patlatma kararları masada yönetilir.
+- **Eberron.** Steel Defender’ın AC, HP, Rend ve Repair hesabı ve tur sırası güncel kuralları kullanır. 5.5E (2024) sürümünde Eldritch Cannon’ın Protector seçeneği, caster’ın seçtiği hedeflere geçici HP verir. İnşa, canlandırma, tamir ve patlatma kararları masada yönetilir.
 - **Ravenloft.** Beasts of Ill Omen, 3 Sorcery Point ve isteğe bağlı konsantrasyonsuz kısa süreyle Summon Beast yapar. Takip için Actions altında kullanımı sayılan **Sorcery Points** veya **Font of Magic** gerekir. NPC, yakındaki düşmanlara uygulanan save kuralını gösterir.
 
-2024 **Conjure Animals, Conjure Celestial, Conjure Elemental, Conjure Fey, Conjure Minor Elementals ve Conjure Woodland Beings** büyü efektleri için FG’nin normal cast akışını kullanır. Simulacrum, Finger of Death ve Negative Energy Flood Quick Summon kapsamı dışındadır.
+5.5E (2024) sürümünde **Conjure Animals, Conjure Celestial, Conjure Elemental, Conjure Fey, Conjure Minor Elementals ve Conjure Woodland Beings** büyü efektleri için FG’nin normal cast akışını kullanır. Simulacrum, Finger of Death ve Negative Energy Flood Quick Summon kapsamı dışındadır.
 
 ## Icons Preview
 

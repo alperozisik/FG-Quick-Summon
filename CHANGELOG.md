@@ -14,8 +14,8 @@
 
 ## [0.2.0] - 2026-12-13
 
-- Added edition-aware spell and class feature selection for D&D 5E 2014 and D&D 5.5E 2024 in the same package.
-- Added 2024 summon, familiar, mount, undead, and object profiles, including Giant Insect, and the 2024 Spiritual Weapon concentration and upcast rules.
+- Added edition-aware spell and class feature selection for D&D 5E (2014) and D&D 5.5E (2024) in the same package.
+- Added 5.5E (2024) summon, familiar, mount, undead, and object profiles, including Giant Insect, along with the edition’s Spiritual Weapon concentration and upcast rules.
 - Added support for Arcana Unleashed summon spells and relevant Wizard and familiar cast choices, Eberron's Homunculus Servant and revised artificer companions, and Ravenloft's Beasts of Ill Omen.
 - Added regression checks for mixed-edition records, generated creature forms, and class resource use.
 
@@ -38,7 +38,7 @@
 
 ## [0.1.27] - 2026-12-12
 
-- Added separate Legacy Beast Master actions for the PHB Ranger's Companion and Tasha's Primal Companion.
+- Added separate 5E (2014) Beast Master actions for the PHB Ranger's Companion and Tasha's Primal Companion.
 - Added Drake Companion with Draconic Essence selection, scaling, and five matching token colors.
 - Added the Wildfire Spirit and Homunculus Servant template workflows. Wildfire resolves its one-time, caster-excluding burst when placed on the map.
 - Added a Show Templates checkbox to NPC selection. Named templates are hidden by default.
@@ -47,12 +47,12 @@
 
 ## [0.1.26] - 2026-12-11
 
-- Added 2014 Shepherd summons and Guardian Spirit tracking, familiar variants, slot-free summon features, pact-only Minions of Chaos, and Arcane Abeyance beads for supported summon spells.
+- Added 5E (2014) Shepherd summons and Guardian Spirit tracking, familiar variants, slot-free summon features, pact-only Minions of Chaos, and Arcane Abeyance beads for supported summon spells.
 - Added Eldritch Cannon, Manifest Echo, Tentacle of the Deeps, and Spirit Totem map records and Actions controls. Added original Cannon and Tentacle token artwork.
 
 - Redesigned the GM unsummon warning with creature and caster artwork, group navigation, and concentration rollback with conflict confirmation.
 - Added spell-row controls for ending concentration and dismissing eligible summons.
-- Added Legacy Focused Conjuration, Durable Summons and Undead Thralls.
+- Added 5E (2014) Focused Conjuration, Durable Summons and Undead Thralls.
 - Added Animating Performance and Steel Defender, including an original fallback Steel Defender token.
 - Assign player-owned summons through Fantasy Grounds' creature ownership API.
 
@@ -67,7 +67,7 @@ Live check on FG 5.1.16 found two remaining issues in v0.1.24: AFTERTURN disappe
 
 ## [0.1.23] - 2026-11-18
 
-- Filter Conjure Elemental GM candidates by the caster’s selected element, retaining type, CR/upcast, swarm and template restrictions. Support explicit element tags, element names, and known Legacy elemental families; omit unclassified records.
+- Filter Conjure Elemental GM candidates by the caster’s selected element, retaining type, CR/upcast, swarm and template restrictions. Support explicit element tags, element names, and known 5E (2014) elemental families; omit unclassified records.
 - Display the chosen element in the GM selection message and empty-list notice. Leave other elemental spells unchanged.
 - Fix caster rests dismissing Conjure Elemental/Conjure Fey before control can break. Short and long rests now make these creatures hostile, remove their lifetime timer, and preserve the CT entry, including summon-first party-rest order and player-initiated rests.
 
@@ -101,7 +101,7 @@ Live check on FG 5.1.16 found two remaining issues in v0.1.24: AFTERTURN disappe
 
 First GitHub release.
 
-- Includes 36 5E Legacy spell profiles, GM and player selection, slot handling, concentration, and Combat Tracker integration.
+- Includes 36 spell profiles for 5E (2014), GM and player selection, slot handling, concentration, and Combat Tracker integration.
 - Includes spell-specific chat and chooser icons, the Quick Summon load announcement icon, and the optional Spiritual Weapon map token.
 - Includes the full usage guide, Turkish guide, and illustrated spell icon catalogue.
 

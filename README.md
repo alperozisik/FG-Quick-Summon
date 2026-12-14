@@ -2,7 +2,7 @@
 
 <img src="art/branding/quick_summon.png" alt="Quick Summon" width="112" />
 
-Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity extension for **D&D 5E 2014** and **D&D 5.5E 2024**. Finding eligible NPCs, calculating stats, and setting up the Combat Tracker can take more than ten minutes for a complex summon. Quick Summon handles that prep from the character sheet and puts each decision in front of the player or GM who makes it.
+Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity extension for **D&D 5E (2014)** and **D&D 5.5E (2024)**. Finding eligible NPCs, calculating stats, and setting up the Combat Tracker can take more than ten minutes for a complex summon. Quick Summon handles that prep from the character sheet and puts each decision in front of the player or GM who makes it.
 
 | 1 · Find the action | 2 · Cast in Combat mode | 3 · Follow the prompts | 4 · Use the ready NPC | 5 · Decide when it leaves |
 | :---: | :---: | :---: | :---: | :---: |
@@ -13,7 +13,7 @@ Summon creatures in seconds with **Quick Summon**, a free Fantasy Grounds Unity 
 
 ## Playtest status
 
-**v0.2.2 is an early public release.** Spell-based summoning in D&D 5E 2014 has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E 2024 has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
+**v0.2.2 is an early public release.** Spell-based summoning in D&D 5E (2014) has received sufficient live playtesting for this release. Core removal workflows have also been tested. D&D 5.5E (2024) has automated regression checks and is awaiting its first live playtest. Class feature automation and playtesting are limited in scope. Expect some manual steps, early bugs, and potentially unclear interactions in those workflows.
 
 Please share both working and failing scenarios in the Quick Summon forum thread. Include the extension and FG versions, the rules edition, the spell or feature, its source, and what happened. For a problem, include what you expected and whether you were on the GM or player client. [Quick Summon forum thread](https://www.fantasygrounds.com/forums/showthread.php?88748)
 
@@ -63,7 +63,7 @@ The GM manages these campaign-wide settings under **Options → Quick Summon**.
 | Short Rest Duration | 5 minutes, **1 hour** (default), 8 hours, Not managed | Elapsed time applied to managed summon timers and their linked concentration on a short rest. |
 | Long Rest Duration | 1 hour, **8 hours** (default), 7 days, Not managed | Elapsed time applied to managed summon timers and their linked concentration on a long rest. |
 
-**Not managed** skips elapsed-time handling for that rest type. Feature-use resets and explicit rest triggers, such as a 2024 Wild Companion ending on the caster's long rest, still apply. The summon dialog's **Show Templates** and **Do not expend a spell slot** are per-cast choices and start unchecked.
+**Not managed** skips elapsed-time handling for that rest type. Feature-use resets and explicit rest triggers, such as Wild Companion in 5.5E (2024) ending on the caster's long rest, still apply. The summon dialog's **Show Templates** and **Do not expend a spell slot** are per-cast choices and start unchecked.
 
 ## Compatible extensions
 
@@ -85,7 +85,7 @@ Quick Summon can run on its own. These integrations apply wherever the relevant 
 
 **Cancel** or the close button stops a pending summon before confirmation. Counterspell follows the table’s normal procedure. Close the pending summon if the spell is countered and apply slot use as part of that procedure.
 
-### In-game example · Conjure Elemental (2014)
+### In-game example · Conjure Elemental in 5E (2014)
 
 **1. Player chooses the casting level and element.** In **Combat** mode, use **Cast** on Conjure Elemental. In this example the player chooses **Air** and casts at **6th level** using **Do not expend a spell slot**. Confirm passes the creature choice to the GM.
 
@@ -103,7 +103,7 @@ Quick Summon can run on its own. These integrations apply wherever the relevant 
 
 - **Refresh** rescans the host’s loaded NPC modules and updates slot availability. It clears the current creature selection.
 - **Select randomly** appears when at least two eligible choices are available. The result stays editable and waits for **Confirm**. For **Animate Objects**, it finds a combination that spends the entire size budget when possible and otherwise uses the highest reachable amount.
-- **Conjure Elemental** filters the GM’s list by the caster’s selected Air/Earth/Fire/Water option as well as creature type and slot-based CR. Explicit element tags and whole-word names are supported, along with known elemental families from D&D 5E 2014 (including mixed mephits). Records whose element cannot be established are excluded; custom creatures should include an element tag such as `Elemental (air)`. This filter does not restrict Conjure Minor Elementals.
+- **Conjure Elemental** filters the GM’s list by the caster’s selected Air/Earth/Fire/Water option as well as creature type and slot-based CR. Explicit element tags and whole-word names are supported, along with known elemental families from D&D 5E (2014) (including mixed mephits). Records whose element cannot be established are excluded; custom creatures should include an element tag such as `Elemental (air)`. This filter does not restrict Conjure Minor Elementals.
 - The GM can open an NPC’s source sheet using the shortcut to the left of its name. The player’s list shows creature names, types, and CRs where available. It contains no links to the source sheets.
 - The catalogue includes modules loaded by the GM, including modules the player cannot open. Eligible creature names from those modules can appear in a player’s chooser.
 - Spell summons generally require matching NPC records from a loaded module. Dancing Item and Steel Defender can be built from their class features without a module record. Some spirit forms use named templates supplied by the corresponding rules module or an automation module. The extension contains the rules and artwork used to run the flow.
@@ -115,7 +115,7 @@ Quick Summon can run on its own. These integrations apply wherever the relevant 
 - Auto assignment shares the Combat Tracker-linked NPC sheet with the player in its locked state. See [Campaign settings](#campaign-settings).
 - If the caster already has initiative, the summon uses the spell’s initiative behavior. Spells can roll individually, roll once for the summoned group, or use the caster’s value. Quick Summon supplies the caster link for `AFTERTURN` and `SHARETURN` effects.
 - **Find Familiar** adds a persistent `Familiar` effect to the new CT entry.
-- **Spiritual Weapon** shares the caster’s turn through `SHARETURN`. Its **Spiritual Weapon Strike** bonus action appears in the NPC sheet and CT with the caster’s spell attack bonus, force damage, and D&D 5E 2014 upcast scaling. Slot 2 and 3 notices show the same base 1d8 damage; another d8 is gained at slots 4, 6, and 8. Its movement is 20 ft. and the CT entry carries `Incapacitated` and `NOREACTION`. The caster must be on the tracker. `Incapacitated` prevents Fantasy Grounds from counting the weapon as a nearby enemy that imposes disadvantage on ranged attacks.
+- **Spiritual Weapon** shares the caster’s turn through `SHARETURN`. Its **Spiritual Weapon Strike** bonus action appears in the NPC sheet and CT with the caster’s spell attack bonus, force damage, and D&D 5E (2014) upcast scaling. Slot 2 and 3 notices show the same base 1d8 damage; another d8 is gained at slots 4, 6, and 8. Its movement is 20 ft. and the CT entry carries `Incapacitated` and `NOREACTION`. The caster must be on the tracker. `Incapacitated` prevents Fantasy Grounds from counting the weapon as a nearby enemy that imposes disadvantage on ranged attacks.
 - Scaled spirits use the selected slot for AC and hit points and take their spell attack bonus, save DC, and proficiency from the caster. How much action text can be scaled depends on the module’s stat block wording.
 
 ## Unsummon and undo
@@ -135,7 +135,7 @@ Quick Summon can run on its own. These integrations apply wherever the relevant 
 
 A successful managed cast adds **End concentration** to the spell row while its concentration effect is active. The action ends that cast and applies the spell's normal end behavior. **Dismiss summon** is available for Find Familiar, Find Steed, Find Greater Steed, and Phantom Steed. Use it for ending or dismissing the summon. Handle Find Familiar's temporary pocket-dimension movement at the table.
 
-## D&D 5E 2014 subclass features
+## D&D 5E (2014) subclass features
 
 The source links below open the books and rules in the [Fantasy Grounds Online Library](https://www.fantasygrounds.com/library/).
 
@@ -163,7 +163,7 @@ Cannon, Echo, Tentacle and Spirit Totem use Combat Tracker entries for placement
 
 Use an Actions entry with the indicated name. Put the owner on the Combat Tracker first.
 
-- **Ranger's Companion** opens the PHB 2014 list of eligible beasts from loaded NPC modules. Medium or smaller, CR ¼ or lower. Quick Summon applies the Ranger’s proficiency bonus to the record and uses the greater of its original HP and four times Ranger level. The GM adjudicates the original bond and the eight-hour replacement bond. [Player’s Handbook (2014)](https://www.fantasygrounds.com/library/dnd5e/dd-players-handbook-legacy/)
+- **Ranger's Companion** opens the 5E (2014) Player’s Handbook list of eligible beasts from loaded NPC modules. Medium or smaller, CR ¼ or lower. Quick Summon applies the Ranger’s proficiency bonus to the record and uses the greater of its original HP and four times Ranger level. The GM adjudicates the original bond and the eight-hour replacement bond. [Player’s Handbook (2014)](https://www.fantasygrounds.com/library/dnd5e/dd-players-handbook-legacy/)
 - **Primal Companion** opens **Land / Sea / Sky** directly. A matching module record supplies the starting sheet when available. Quick Summon can build the three stock forms with no module loaded. HP, AC, attacks, and saves scale with the Ranger. A fresh summon is available after a long rest. The GM resolves the slot and the one-minute revival of a dead beast. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/)
 - **Drake Companion** offers Acid, Cold, Fire, Lightning, and Poison on every cast. It starts from **Drake Companion Template** in the loaded source. Essence controls immunity, damage, and the token’s color. Level 7 and 15 adjust size, movement, and Bite. Level 7 also grants the Ranger the matching resistance while the summon is active. The first call is free per long rest and further calls spend a selected slot. Resolve mounting, Infused Strikes timing, and the separate breath feature at the table. [Fizban’s Treasury of Dragons](https://www.fantasygrounds.com/library/dnd5e/dd-fizbans-treasury-of-dragons/)
 - **Summon Wildfire Spirit** or **Wildfire Spirit** builds the spirit from its loaded template, spends a Wild Shape use, and adds a one-hour summon to the tracker. On first placement, target the creatures within 10 feet that the burst affects. Use **Summoning Burst** on the NPC sheet or in its CT actions to roll Dexterity saves against the Druid’s spell save DC and apply 2d6 fire damage on a failure. The GM resolves placement and Fiery Teleportation movement. [Tasha’s Cauldron of Everything](https://www.fantasygrounds.com/library/dnd5e/dd-tashas-cauldron-of-everything/)
@@ -179,7 +179,7 @@ Use an Actions entry with the indicated name. Put the owner on the Combat Tracke
 - Permanent creations, familiars, and steeds do not receive a temporary lifetime timer. A creature brought through Gate stays when the portal ends. Animate Dead/Create Undead control limits are distinct from creature lifetimes and remain manual. Druid Grove guardians receive the ordinary 24-hour grove duration; the GM handles permanent groves separately.
 - When the campaign opens, existing managed summon sheets are locked, Spiritual Weapon regains a missing Incapacitated effect, and any existing linked duration is transferred to a Summoned Creature timer using its remaining rounds.
 
-## D&D 5E 2014 spells
+## D&D 5E (2014) spells
 
 | Group | Profiles |
 | --- | --- |
@@ -197,11 +197,11 @@ Use an Actions entry with the indicated name. Put the owner on the Combat Tracke
 - Awaken, Simulacrum, Finger of Death, and Negative Energy Flood do not have a Quick Summon flow.
 - Concentration spells require the caster to be on the tracker. The GM handles targeting and map placement, material requirements, terrain, special command or control checks, and other case-specific rulings.
 
-## D&D 5.5E 2024
+## D&D 5.5E (2024)
 
-Quick Summon uses one package for both editions. Cast the spell or feature from the character sheet. Its edition comes from the action record or source. When neither is available, the campaign's **Game Version** is the default. Older supplements can still use their 2014 profiles in a 2024 campaign. For 2024 creature choices the list prefers the 2024 or 2025 NPC record when the same name is present in both editions. Load the relevant monster module for catalogue spells. Generated stat blocks use loaded artwork when a matching template is available. [Fantasy Grounds D&D Library](https://www.fantasygrounds.com/library/dnd5e/)
+Quick Summon uses one package for both editions. Cast the spell or feature from the character sheet. Its edition comes from the action record or source. When neither is available, the campaign's **Game Version** is the default. Older supplements can still use their 5E (2014) profiles in a 5.5E (2024) campaign. For 5.5E (2024) creature choices, the list prefers the NPC record published in 2024 or 2025 when the same name is present in both editions. Load the relevant monster module for catalogue spells. Generated stat blocks use loaded artwork when a matching template is available. [Fantasy Grounds D&D Library](https://www.fantasygrounds.com/library/dnd5e/)
 
-| 2024 workflows | What Quick Summon handles |
+| 5.5E (2024) workflows | What Quick Summon handles |
 | --- | --- |
 | Summon Aberration, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, and Undead | Form selection, spell slot, attack bonus, save DC, scaled HP and AC, and concentration. Summon Dragon has separate breath damage and shared resistance choices. |
 | Giant Insect, Summon Dinosaur, and Summon Plant | Choose a form and slot. The NPC's actions, movement, and stats follow that form. |
@@ -212,10 +212,10 @@ Quick Summon uses one package for both editions. Cast the spell or feature from 
 
 - **PHB class options.** Wild Companion offers an available Wild Shape use or a spell slot. Its familiar disappears after the caster's long rest. Pact of the Chain expands the familiar list and Investment offers a fly or swim speed. Primal Companion uses Wisdom for AC and damage, with Land, Sea, and Sky forms. Faithful Steed, Fey Reinforcements, Dragon Companion, Phantasmal Creatures, and Create Thrall offer their available casting choices, including relevant resource, spell school, HP, and duration changes.
 - **Arcana Unleashed.** Focused Conjuration protects against damage-triggered concentration checks. Durable Summons tracks the temporary HP and resistance. Splintered Summons creates two creatures at half HP with a shared concentration effect. Its spend-a-slot recharge can be tracked at the table. Necromancer gets Undead Familiar choices, the Undead Thralls cast options, and the HP adjustment for undead it creates while using the spellbook. Manage spellbook possession and situational attack riders at the table. Familiar Friend and Warlike Familiar offer free casts. Elemental Familiar and Otherworldly Familiar add resistance choices and related NPC actions or traits.
-- **Eberron.** Steel Defender uses the revised Intelligence-based AC, hit points, rend and repair formulae, and shared turn. Eldritch Cannon uses the caster's selected targets for the 2024 Protector. Build, repair, revival, detonation, and cover rulings are handled at the table.
+- **Eberron.** Steel Defender uses the revised Intelligence-based AC, hit points, rend and repair formulae, and shared turn. Eldritch Cannon uses the caster's selected targets for Protector in 5.5E (2024). Build, repair, revival, detonation, and cover rulings are handled at the table.
 - **Ravenloft.** Beasts of Ill Omen offers the 3-point cast and short duration without concentration. Give the caster an Actions power named **Sorcery Points** or **Font of Magic** with a use count to track spending. The NPC describes the spell save rider for the table to apply.
 
-The 2024 versions of **Conjure Animals, Conjure Celestial, Conjure Elemental, Conjure Fey, Conjure Minor Elementals, and Conjure Woodland Beings** use FG's normal casting workflow for magical effects. Simulacrum, Finger of Death, and Negative Energy Flood are outside Quick Summon's automation.
+In 5.5E (2024), **Conjure Animals, Conjure Celestial, Conjure Elemental, Conjure Fey, Conjure Minor Elementals, and Conjure Woodland Beings** use FG's normal casting workflow for magical effects. Simulacrum, Finger of Death, and Negative Energy Flood are outside Quick Summon's automation.
 
 ## Icons Preview
 
