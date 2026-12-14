@@ -21,21 +21,21 @@
 
 ### Fantasy Grounds Forge
 
-**Forge durumu.** Mağaza sayfası onay bekliyor. Forge kurulumu açılana kadar aşağıdaki [GitHub kurulumunu](#githubdan-elle-kurulum) kullan.
+**Forge’da yayında.** Forge şu anda v0.2.1’i kuruyor. On harita tokenını da içeren v0.2.2 için aşağıdaki [GitHub kurulumunu](#githubdan-elle-kurulum) kullan.
 
 1. Ücretsiz eklentiyi, Fantasy Grounds başlatıcısında kullandığın hesabına ekle. [Forge’da Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view)
-2. Fantasy Grounds başlatıcısında **Update** çalıştır. Eklenti ve **Quick Summon Tokens** modülü birlikte kurulur. [Fantasy Grounds başlatıcı kılavuzu](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
+2. Fantasy Grounds başlatıcısında **Update** çalıştır ve eklentiyi kur. [Fantasy Grounds başlatıcı kılavuzu](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
 3. 5E kampanyanın **Extensions** listesinde **Quick Summon**’ı etkinleştir.
 
 ### GitHub’dan elle kurulum
 
-`QuickSummon.zip` dosyasını indir ve doğrudan Fantasy Grounds veri klasörüne aç. ZIP, `QuickSummon.ext` dosyasını `extensions/`, `QuickSummonTokens.mod` dosyasını `modules/` klasörüne yerleştirir. Ardından kampanyanda **Quick Summon**’ı etkinleştir. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+v0.2.2 için `QuickSummon.zip` dosyasını indir ve doğrudan Fantasy Grounds veri klasörüne aç. ZIP, `QuickSummon.ext` dosyasını `extensions/`, `QuickSummonTokens.mod` dosyasını `modules/` klasörüne yerleştirir. Ardından kampanyanda **Quick Summon**’ı etkinleştir. [v0.2.2’yi indir](https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.2.2)
 
-Kampanyanın **Game Version** ayarını seç ve kullanacağın NPC kaynak modüllerini GM tarafında yükle. Yüklemede chat’te eklenti ikonuyla **Quick Summon v0.2.2 loaded.** mesajı görünür.
+Kampanyanın **Game Version** ayarını seç ve kullanacağın NPC kaynak modüllerini GM tarafında yükle. Yüklemede chat’te Quick Summon ikonu ve kurulu sürüm görünür.
 
 ### İsteğe bağlı harita tokenı değişiklikleri
 
-İki kurulum yolu da on varsayılan tokenı içerir. Fantasy Grounds, **Quick Summon Tokens** görsellerini otomatik olarak kullanıma sunar.
+v0.2.2 kurulum ZIP’i on varsayılan harita tokenını da içerir. Fantasy Grounds, **Quick Summon Tokens** modülündeki görselleri otomatik olarak kullanıma sunar.
 
 Bir tokenı değiştirmek için PNG dosyanı **GM’in Fantasy Grounds veri klasöründeki** `tokens/QuickSummon/` klasörüne koy. Gerekirse klasörü oluştur ve tablodaki dosya adını büyük ve küçük harfleriyle aynen kullan. Quick Summon her yeni çağırmada yalnızca o çağrıya ait dosyaya bakar. Fantasy Grounds görseli token olarak tanırsa onu kullanır. Aksi halde paketteki varsayılan token kullanılır. Önceki sürümlerde aynı klasöre kurduğun PNG’ler de otomatik olarak öncelik kazanır.
 

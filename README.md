@@ -21,21 +21,21 @@ Please share both working and failing scenarios in the Quick Summon forum thread
 
 ### Fantasy Grounds Forge
 
-**Forge status.** The listing is pending approval. Until installation is available through Forge, use the [GitHub download](#manual-installation-from-github) below.
+**Available now on Forge.** Forge currently delivers v0.2.1. For v0.2.2 with all ten map tokens included, use the [GitHub installation](#manual-installation-from-github) below.
 
 1. Add the free extension to the Fantasy Grounds account you use in the launcher. [Quick Summon on Forge](https://forge.fantasygrounds.com/shop/items/3895/view)
-2. Run **Update** in the Fantasy Grounds launcher to install the extension and the **Quick Summon Tokens** module together. [Fantasy Grounds Launcher guide](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
+2. Run **Update** in the Fantasy Grounds launcher to install the extension. [Fantasy Grounds Launcher guide](https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/4065984513/Fantasy%2BGrounds%2BVTT%2BLauncher#The-Account-Menu)
 3. Enable **Quick Summon** in your 5E campaign’s **Extensions** list.
 
 ### Manual installation from GitHub
 
-Download `QuickSummon.zip` and extract it directly into your Fantasy Grounds data folder. The ZIP puts `QuickSummon.ext` in `extensions/` and `QuickSummonTokens.mod` in `modules/`. Enable **Quick Summon** in your campaign. [GitHub Releases](https://github.com/alperozisik/FG-Quick-Summon/releases)
+Download the v0.2.2 `QuickSummon.zip` and extract it directly into your Fantasy Grounds data folder. The ZIP puts `QuickSummon.ext` in `extensions/` and `QuickSummonTokens.mod` in `modules/`. Enable **Quick Summon** in your campaign. [Download v0.2.2](https://github.com/alperozisik/FG-Quick-Summon/releases/tag/v0.2.2)
 
-Choose the campaign's **Game Version** and load the NPC source modules you intend to use on the GM side. The chat announces **Quick Summon v0.2.2 loaded.** with the extension icon.
+Choose the campaign's **Game Version** and load the NPC source modules you intend to use on the GM side. The chat displays the installed version with the Quick Summon icon.
 
 ### Optional map-token overrides
 
-Both installation methods include the ten default tokens. Fantasy Grounds makes the **Quick Summon Tokens** artwork available automatically.
+The v0.2.2 installation ZIP includes all ten default map tokens. Fantasy Grounds makes the artwork in **Quick Summon Tokens** available automatically.
 
 To replace a token, put your PNG in `tokens/QuickSummon/` inside the **GM’s Fantasy Grounds data folder**. Create the folder if needed and use the exact filename and capitalization from the table. Each new summon checks for its own file. If Fantasy Grounds recognizes it as a token, Quick Summon uses it. Otherwise that summon uses its bundled token. Previous installations of these PNGs in the same folder automatically take precedence.
 

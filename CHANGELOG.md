@@ -2,7 +2,7 @@
 
 ## [0.2.2] - 2026-12-13
 
-- Include all ten default map tokens in the Quick Summon Tokens module. One Forge update installs the extension and its artwork together.
+- Include all ten default map tokens in the Quick Summon Tokens module. The extension and token module are packaged for distribution together.
 - Prefer a matching PNG in `tokens/QuickSummon/` and use the bundled token when there is no valid override. Both READMEs list the exact override filenames.
 - Install from GitHub by extracting `QuickSummon.zip` into the Fantasy Grounds data folder. The ZIP includes the extension and token module in their respective folders.
 
